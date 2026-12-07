@@ -66,3 +66,47 @@ def signed_up(client):
     )
     assert resp.status_code == 201, resp.text
     return resp.json()
+
+
+@pytest.fixture
+def consented(client, signed_up):
+    resp = client.post("/account/consents", json={"consent_type": "cv_processing", "granted": True})
+    assert resp.status_code == 201
+    return signed_up
+
+
+class ScriptedLLM:
+    """Plays the LLM in tests. Set `.reply` to the JSON the model should return."""
+
+    def __init__(self) -> None:
+        self.reply = '{"roles": [], "skills": []}'
+        self.prompts: list[str] = []
+
+    def __call__(self, messages):
+        self.prompts.append(messages[-1].content)
+        return self.reply
+
+
+@pytest.fixture
+def llm_script():
+    return ScriptedLLM()
+
+
+@pytest.fixture
+def inline_extraction(storage, llm_script):
+    """Run CV extraction synchronously instead of sending it to Celery."""
+    from app.llm.client import LLMClient
+    from app.llm.pricing import Pricing
+    from app.llm.providers import FakeProvider
+    from app.routers.profile import get_extraction_queue
+    from app.services.cv_extraction import run_extraction
+
+    llm = LLMClient(FakeProvider(llm_script), Pricing())
+
+    def run(upload_id):
+        with SessionLocal() as session:
+            run_extraction(session, storage, llm, upload_id)
+
+    app.dependency_overrides[get_extraction_queue] = lambda: run
+    yield llm_script
+    app.dependency_overrides.pop(get_extraction_queue, None)

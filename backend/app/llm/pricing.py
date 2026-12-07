@@ -4,8 +4,8 @@ Prices are deliberately not hardcoded: they change, and a wrong number in code i
 than a missing one. If a model has no price, cost is logged as NULL and a warning is
 emitted, so gaps are visible in the audit log rather than silently wrong.
 
-File format (USD per million tokens):
-    {"some-model-id": {"input_per_mtok": 1.0, "output_per_mtok": 5.0}}
+File format (USD per million tokens); keys starting with "_" are notes and ignored:
+    {"_source": "...", "some-model-id": {"input_per_mtok": 1.0, "output_per_mtok": 5.0}}
 """
 
 import json
@@ -21,6 +21,7 @@ class Pricing:
         self.table = {
             model: {k: Decimal(str(v)) for k, v in prices.items()}
             for model, prices in (table or {}).items()
+            if not model.startswith("_")  # "_source" and similar notes
         }
 
     @classmethod

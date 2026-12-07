@@ -53,7 +53,53 @@ class FakeProvider:
         return ProviderResult(text=text, input_tokens=input_tokens, output_tokens=len(text.split()))
 
 
-def build_provider(name: str) -> LLMProvider:
+class LLMRefusalError(Exception):
+    """The model declined the request (stop_reason "refusal")."""
+
+
+class AnthropicProvider:
+    """Claude via the official Anthropic SDK.
+
+    Credentials come from the environment (ANTHROPIC_API_KEY). Server-side refusal
+    fallbacks are on: if the model declines on policy grounds, the API retries the
+    same request on a fallback model it picks, inside the same call.
+    """
+
+    name = "anthropic"
+
+    def __init__(self, effort: str = "medium") -> None:
+        import anthropic  # imported here so tests and the fake provider never need it
+
+        self.client = anthropic.Anthropic()
+        self.effort = effort
+
+    def complete(
+        self, *, model: str, system: str, messages: list[Message], max_tokens: int
+    ) -> ProviderResult:
+        response = self.client.beta.messages.create(
+            model=model,
+            max_tokens=max_tokens,
+            system=system,
+            messages=[{"role": m.role, "content": m.content} for m in messages],
+            output_config={"effort": self.effort},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        )
+        if response.stop_reason == "refusal":
+            category = getattr(response.stop_details, "category", None)
+            raise LLMRefusalError(f"Model declined the request (category: {category})")
+        # Thinking and fallback blocks may come back too; only text is the reply.
+        text = "".join(block.text for block in response.content if block.type == "text")
+        return ProviderResult(
+            text=text,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
+        )
+
+
+def build_provider(name: str, effort: str = "medium") -> LLMProvider:
     if name == "fake":
         return FakeProvider()
+    if name == "anthropic":
+        return AnthropicProvider(effort=effort)
     raise ValueError(f"Unknown LLM provider '{name}'. Add it in app/llm/providers.py.")

@@ -51,5 +51,7 @@ def test_unknown_email_gets_same_error_as_wrong_password(client):
 
 
 def test_tampered_cookie_is_rejected(client, signed_up):
+    # Replace the real cookie; setting a second one would send both.
+    client.cookies.clear()
     client.cookies.set("session", "not-a-valid-token")
     assert client.get("/auth/me").status_code == 401

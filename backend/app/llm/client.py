@@ -140,4 +140,6 @@ class LLMClient:
 @lru_cache
 def get_llm_client() -> LLMClient:
     s = get_settings()
-    return LLMClient(build_provider(s.llm_provider), Pricing.from_file(s.llm_pricing_file))
+    return LLMClient(
+        build_provider(s.llm_provider, effort=s.llm_effort), Pricing.from_file(s.llm_pricing_file)
+    )

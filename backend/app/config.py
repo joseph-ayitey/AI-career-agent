@@ -25,8 +25,14 @@ class Settings(BaseSettings):
     s3_region: str = "eu-west-1"
 
     # LLM
-    llm_provider: str = "fake"
+    llm_provider: str = "fake"  # "fake" or "anthropic"
     llm_pricing_file: str | None = None
+    llm_effort: str = "medium"  # low | medium | high | xhigh | max
+    llm_model_cv_extraction: str = "claude-opus-5-5"
+
+    # CV upload limits
+    cv_max_bytes: int = 5 * 1024 * 1024
+    cv_max_chars: int = 60_000  # longer text is refused, never silently cut
 
     # Version of the terms and privacy notice the user accepts at signup.
     terms_version: str = "draft-2026-12"

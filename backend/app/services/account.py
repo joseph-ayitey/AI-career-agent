@@ -2,7 +2,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app import audit
-from app.models import AuditLog, Consent, User
+from app.models import AuditLog, Consent, CvUpload, Preferences, ProfileFact, User
 from app.storage import Storage, user_prefix
 
 
@@ -22,6 +22,21 @@ def has_consent(db: Session, user: User, consent_type: str) -> bool:
     return bool(row and row.granted)
 
 
+def verified_facts(db: Session, user: User) -> list[ProfileFact]:
+    """The only way later features (matching, documents) may read the profile.
+
+    Unverified facts are never returned (spec F1: nothing extracted is used anywhere
+    until the candidate verifies it).
+    """
+    return list(
+        db.scalars(
+            select(ProfileFact)
+            .where(ProfileFact.user_id == user.id, ProfileFact.verified.is_(True))
+            .order_by(ProfileFact.fact_type, ProfileFact.position)
+        ).all()
+    )
+
+
 def export_user_data(db: Session, user: User, storage: Storage) -> dict:
     """Everything we hold about a user (GDPR right of access)."""
     consents = db.scalars(
@@ -30,6 +45,11 @@ def export_user_data(db: Session, user: User, storage: Storage) -> dict:
     activity = db.scalars(
         select(AuditLog).where(AuditLog.user_id == user.id).order_by(AuditLog.created_at)
     ).all()
+    facts = db.scalars(
+        select(ProfileFact).where(ProfileFact.user_id == user.id).order_by(ProfileFact.created_at)
+    ).all()
+    uploads = db.scalars(select(CvUpload).where(CvUpload.user_id == user.id)).all()
+    prefs = db.get(Preferences, user.id)
     return {
         "user": {
             "id": str(user.id),
@@ -50,6 +70,44 @@ def export_user_data(db: Session, user: User, storage: Storage) -> dict:
             {"action": a.action, "details": a.details, "created_at": a.created_at.isoformat()}
             for a in activity
         ],
+        "profile_facts": [
+            {
+                "id": str(f.id),
+                "parent_id": str(f.parent_id) if f.parent_id else None,
+                "fact_type": f.fact_type,
+                "source": f.source,
+                "title": f.title,
+                "organisation": f.organisation,
+                "description": f.description,
+                "level": f.level,
+                "start_date": f.start_date,
+                "end_date": f.end_date,
+                "is_current": f.is_current,
+                "verified": f.verified,
+                "created_at": f.created_at.isoformat(),
+            }
+            for f in facts
+        ],
+        "preferences": None
+        if prefs is None
+        else {
+            "target_titles": prefs.target_titles,
+            "locations": prefs.locations,
+            "work_modes": prefs.work_modes,
+            "contract_types": prefs.contract_types,
+            "work_languages": prefs.work_languages,
+            "min_salary": prefs.min_salary,
+            "salary_currency": prefs.salary_currency,
+        },
+        "cv_uploads": [
+            {
+                "id": str(u.id),
+                "file_type": u.file_type,
+                "status": u.status,
+                "created_at": u.created_at.isoformat(),
+            }
+            for u in uploads
+        ],
         "files": storage.list(user_prefix(user.id)),
     }
 
@@ -59,7 +117,8 @@ def delete_account(db: Session, user: User, storage: Storage) -> None:
 
     - Files under the user's storage prefix are deleted first, so a storage failure
       leaves the account intact and the user can retry.
-    - Consents (and later: profile facts, matches, documents, emails) cascade with the user.
+    - Consents, CV uploads, profile facts and preferences cascade with the user
+      (later: matches, documents, emails).
     - Audit rows are kept for cost accounting but anonymised.
     """
     user_id = user.id
