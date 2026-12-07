@@ -18,7 +18,8 @@ from app.deps import get_current_user
 from app.models import Application, ApplicationStatus, ConsentType, Email, GmailAccount, Job, User
 from app.services.account import has_consent
 from app.services.gmail import auth_url, disconnect, google_configured, read_state
-from app.services.tracker import change_status
+from app.services.outbox import can_send
+from app.services.tracker import change_status, is_forward
 from app.tasks import Queue, get_queue
 
 router = APIRouter(tags=["gmail"])
@@ -35,6 +36,8 @@ class GmailStatusOut(BaseModel):
     google_available: bool
     demo_available: bool
     consent: bool
+    can_send: bool = False  # this connection may send approved emails
+    send_available: bool = False  # the server asks Google for sending permission
 
 
 class EmailOut(BaseModel):
@@ -96,6 +99,8 @@ def gmail_status(user: User = Depends(get_current_user), db: Session = Depends(g
         google_available=google_configured(),
         demo_available=_demo_allowed(),
         consent=has_consent(db, user, ConsentType.GMAIL_ACCESS),
+        can_send=can_send(account),
+        send_available=get_settings().gmail_allow_send,
     )
 
 
@@ -176,6 +181,9 @@ def gmail_disconnect(
 
 def _email_out(e: Email, apps: dict) -> EmailOut:
     pair = apps.get(e.application_id)
+    state = e.suggestion_state
+    if state == "pending" and pair and not is_forward(pair[0].status, e.suggested_status or ""):
+        state = "outdated"  # the application already moved on; nothing to suggest
     return EmailOut(
         id=e.id,
         sender=e.sender,
@@ -189,7 +197,7 @@ def _email_out(e: Email, apps: dict) -> EmailOut:
         application_label=f"{pair[1].title} · {pair[1].company}" if pair else None,
         application_status=pair[0].status if pair else None,
         suggested_status=e.suggested_status,
-        suggestion_state=e.suggestion_state,
+        suggestion_state=state,
         draft_reply=e.draft_reply,
     )
 

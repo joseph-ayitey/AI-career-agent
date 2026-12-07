@@ -159,6 +159,31 @@ def test_only_read_only_scope_is_accepted(db, signed_up, monkeypatch):
     assert db.get(GmailAccount, user.id) is None
 
 
+def test_send_scope_is_accepted_only_when_sending_is_switched_on(db, signed_up, monkeypatch):
+    monkeypatch.setattr(get_settings(), "gmail_token_key", Fernet.generate_key().decode())
+    monkeypatch.setattr(get_settings(), "gmail_allow_send", True)
+    send = "https://www.googleapis.com/auth/gmail.send"
+    assert "gmail.send" in gmail_service.auth_url(uuid.uuid4())
+    granted = {"scope": f"{gmail_service.SCOPE} {send}"}
+    monkeypatch.setattr(
+        gmail_service,
+        "_post",
+        lambda url, data: {"access_token": "a", "refresh_token": "r", **granted},
+    )
+    monkeypatch.setattr(gmail_service.GmailApi, "get", lambda self, url, params=None: {})
+    revoked = []
+    monkeypatch.setattr(gmail_service, "revoke", lambda token: revoked.append(token))
+    user = db.scalar(select(User))
+    gmail_service.connect_with_code(db, user.id, "code")
+    assert db.get(GmailAccount, user.id).can_send is True
+
+    # Anything wider than read and send is still refused.
+    granted["scope"] += " https://mail.google.com/"
+    with pytest.raises(gmail_service.GmailError):
+        gmail_service.connect_with_code(db, user.id, "code")
+    assert revoked == ["r"]
+
+
 def test_oauth_state_is_bound_to_the_user():
     uid = uuid.uuid4()
     assert read_state(make_state(uid)) == uid

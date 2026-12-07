@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
 import { NavLinks } from "@/components/nav-links";
+import { VerifyBanner } from "@/components/verify-banner";
 import { I18nProvider } from "@/lib/i18n";
 import "./globals.css";
 
@@ -30,6 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NavLinks />
             </Suspense>
           </header>
+          <Suspense fallback={null}>
+            <VerifyBanner />
+          </Suspense>
           <main className="container">{children}</main>
         </I18nProvider>
       </body>

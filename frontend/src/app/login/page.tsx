@@ -23,7 +23,13 @@ export default function LoginPage() {
       adoptAccountLang(user.language);
       router.push("/profile");
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 401 ? t("login.wrong") : t("common.error"));
+      setError(
+        err instanceof ApiError && err.status === 401
+          ? t("login.wrong")
+          : err instanceof ApiError && err.status === 429
+            ? t("auth.tooMany")
+            : t("common.error"),
+      );
     } finally {
       setBusy(false);
     }
@@ -50,6 +56,9 @@ export default function LoginPage() {
           {busy ? t("login.busy") : t("login.submit")}
         </button>
       </form>
+      <p className="muted">
+        <Link href="/forgot-password">{t("auth.forgot")}</Link>
+      </p>
       <p className="muted">
         {t("login.new")} <Link href="/signup">{t("login.toSignup")}</Link>
       </p>

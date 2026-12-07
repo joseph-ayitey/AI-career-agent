@@ -30,6 +30,7 @@ export default function SignupPage() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setError(t("signup.exists"));
       else if (err instanceof ApiError && err.status === 422) setError(t("common.invalid"));
+      else if (err instanceof ApiError && err.status === 429) setError(t("auth.tooMany"));
       else setError(t("common.error"));
     } finally {
       setBusy(false);

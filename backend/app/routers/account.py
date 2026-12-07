@@ -8,7 +8,14 @@ from app.config import get_settings
 from app.db import get_db
 from app.deps import get_current_user
 from app.models import Consent, ConsentType, User
-from app.schemas import ConsentIn, ConsentOut, DeleteAccountIn, LanguageIn, UserOut
+from app.schemas import (
+    ChangePasswordIn,
+    ConsentIn,
+    ConsentOut,
+    DeleteAccountIn,
+    LanguageIn,
+    UserOut,
+)
 from app.security import verify_password
 from app.services.account import (
     delete_account,
@@ -121,4 +128,23 @@ def set_language(
         db, "account.language_changed", user_id=user.id, details={"language": body.language}
     )
     db.commit()
-    return UserOut(id=user.id, email=user.email, language=user.language, created_at=user.created_at)
+    return UserOut.of(user)
+
+
+@router.put("/password", response_model=UserOut)
+def update_password(
+    body: ChangePasswordIn,
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    """Signs out every other device; this one gets a fresh session."""
+    from app.routers.auth import change_password, set_session_cookie
+
+    if not verify_password(body.current_password, user.password_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Password is incorrect")
+    change_password(db, user, body.new_password)
+    audit.record(db, "auth.password_changed", user_id=user.id)
+    db.commit()
+    set_session_cookie(response, user)
+    return UserOut.of(user)

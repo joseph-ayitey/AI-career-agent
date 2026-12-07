@@ -33,10 +33,20 @@ services:
     volumes:
       - s3data:/data
 
+  # Catches every system email locally (verification, password reset).
+  # Open http://localhost:8025 to read them. Never used in production.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
   api:
     build: ./backend
     env_file: .env
     environment:
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       DATABASE_URL: postgresql+psycopg://career:career@db:5432/career_agent
       TEST_DATABASE_URL: postgresql+psycopg://career:career@db:5432/career_agent_test
       REDIS_URL: redis://redis:6379/0
@@ -61,6 +71,9 @@ services:
     build: ./backend
     env_file: .env
     environment:
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       DATABASE_URL: postgresql+psycopg://career:career@db:5432/career_agent
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT_URL: http://s3:8333

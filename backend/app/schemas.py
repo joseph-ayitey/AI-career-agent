@@ -26,6 +26,35 @@ class UserOut(BaseModel):
     email: EmailStr
     language: str
     created_at: datetime
+    email_verified: bool = False
+
+    @classmethod
+    def of(cls, user) -> "UserOut":
+        return cls(
+            id=user.id,
+            email=user.email,
+            language=user.language,
+            created_at=user.created_at,
+            email_verified=user.email_verified_at is not None,
+        )
+
+
+class TokenIn(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+    password: str = Field(min_length=12, max_length=256)
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=256)
+    new_password: str = Field(min_length=12, max_length=256)
 
 
 class ConsentIn(BaseModel):

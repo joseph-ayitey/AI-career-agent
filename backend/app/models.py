@@ -42,6 +42,13 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     language: Mapped[str] = mapped_column(String(5), default="en")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # Sessions issued before this moment stop working (set when the password changes).
+    password_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     consents: Mapped[list["Consent"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
@@ -507,6 +514,8 @@ class GmailAccount(Base):
     )
     last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_error: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    # True only when the candidate also granted gmail.send (approve-and-send).
+    can_send: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
 
 class EmailCategory(enum.StrEnum):
@@ -543,6 +552,70 @@ class Email(Base):
     suggested_status: Mapped[str | None] = mapped_column(String(20), nullable=True)
     suggestion_state: Mapped[str | None] = mapped_column(String(20), nullable=True)
     draft_reply: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # RFC 822 Message-ID, so a reply lands in the same conversation.
+    rfc_message_id: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuthTokenPurpose(enum.StrEnum):
+    VERIFY_EMAIL = "verify_email"
+    RESET_PASSWORD = "reset_password"
+
+
+class AuthToken(Base):
+    """One-time links sent by email. Only a hash of the token is stored."""
+
+    __tablename__ = "auth_tokens"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    purpose: Mapped[str] = mapped_column(String(30))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class OutgoingKind(enum.StrEnum):
+    REPLY = "reply"
+    APPLICATION = "application"
+
+
+class OutgoingStatus(enum.StrEnum):
+    DRAFT = "draft"
+    QUEUED = "queued"  # approved by the candidate, waiting for the worker
+    SENT = "sent"
+    FAILED = "failed"
+
+
+class OutgoingEmail(Base):
+    """An email the candidate approved to be sent from their own mailbox. Nothing is
+    sent without an explicit approval of the final text. Deleted with the mailbox."""
+
+    __tablename__ = "outgoing_emails"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(20))
+    application_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("applications.id", ondelete="SET NULL"), nullable=True
+    )
+    reply_to_email_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("emails.id", ondelete="SET NULL"), nullable=True
+    )
+    to_address: Mapped[str] = mapped_column(String(320))
+    subject: Mapped[str] = mapped_column(String(500))
+    body: Mapped[str] = mapped_column(Text)
+    document_ids: Mapped[list] = mapped_column(JSONB, default=list)
+    status: Mapped[str] = mapped_column(String(20), default=OutgoingStatus.DRAFT.value)
+    error: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    provider_message_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

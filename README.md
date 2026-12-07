@@ -17,6 +17,7 @@ shared doc "AI Career Agent: MVP Specification".
 | 4. Documents and screening answers (F4, F5) | Built; tested in demo mode |
 | 5. Tracker (F6) | Built |
 | 6. Gmail (F7) | Built; tested with the demo inbox. Real Gmail needs a Google OAuth client |
+| 7. Real-app basics: email verification, password reset, sign-in limits, approve-and-send, phone layout | Built; tested locally with Mailpit and the demo inbox |
 
 Not yet checked with the real model: job parsing, match scoring, document writing, the claim
 check, screening answers and email sorting. Run the eval scripts below once an API key is set.
@@ -43,6 +44,7 @@ Then open http://localhost:3000. The API docs are at http://localhost:8000/docs.
 | Service | URL | Notes |
 | --- | --- | --- |
 | Web app | http://localhost:3000 | Proxies `/api/*` to the API |
+| Mailpit | http://localhost:8025 | Catches verification and password reset emails |
 | API | http://localhost:8000 | FastAPI, migrations run on start |
 | Postgres | localhost:5432 | user/password `career`, with pgvector |
 | Redis | localhost:6379 | Celery broker |
@@ -102,7 +104,9 @@ infra/db-init/         creates the test database on first Postgres start
 These come from the MVP spec and are not optional:
 
 1. **No fabrication.** Generated documents may only contain facts the candidate verified.
-2. **The candidate submits.** Nothing in the MVP sends applications or emails.
+2. **The candidate decides.** Nothing is ever sent automatically. An email (a reply or an
+   application by email) goes out only after the candidate reads the final text, ticks the
+   confirmation and presses Send, and it goes out from their own mailbox.
 3. **Legal sources only.** No scraping of LinkedIn, Indeed or Glassdoor; no CAPTCHA bypassing.
 4. **Sensitive questions stay manual.** Never draft answers on work authorisation, immigration
    status, salary commitments, legal declarations, health or diversity.
@@ -180,6 +184,32 @@ scripts again with the real model.
   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GMAIL_TOKEN_KEY`. Until then only the demo
   inbox is offered.
 - **Monthly budget**: `MONTHLY_BUDGET_USD` pauses detailed match scoring once reached.
+- **Sending from Gmail**: `GMAIL_ALLOW_SEND=true`, and add the `gmail.send` scope to the
+  Google OAuth client. People who connected before must reconnect to allow sending.
+
+## Accounts and approve-and-send (milestone 7)
+
+- **Email verification.** A link is sent at signup; a banner reminds people until they
+  confirm. Links are single use, and only a hash is stored.
+- **Password reset** by email (link valid for one hour), and **change password** under
+  Account. Either one signs out every other session.
+- **Sign-in limits.** Login, signup and reset requests are rate limited (Redis). Too many
+  attempts give a "please wait" message.
+- **Approve-and-send.** In the inbox, a reply draft can be reviewed, edited and sent. When a
+  job advert gives an address ("send your CV to ..."), the application pack offers *Apply by
+  email* with the exported CV and cover letter attached. Rules:
+  - nothing is sent without ticking "I have read this email" and pressing Send;
+  - placeholders like `[your available days]` must be filled first;
+  - only exported documents (which passed the claim check) can be attached;
+  - at most `OUTBOX_DAILY_LIMIT` emails per user per day (default 20);
+  - the application moves to "applied" when its email is sent.
+  In the demo inbox nothing leaves the app. With real Gmail it needs `GMAIL_ALLOW_SEND=true`,
+  which also asks Google for the `gmail.send` permission.
+- **Phone layout** for every screen.
+
+Locally, system emails go to Mailpit (http://localhost:8025). Before going online, set
+`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` for a real email service. In
+production the app refuses to start sending without them.
 
 ## Languages
 
@@ -223,7 +253,9 @@ app works, not how good the real model is. Never use it in production. `LLM_PROV
   languages only through shared words). Decide whether a real embeddings provider is worth it
   once real usage shows how good the ranking is.
 - **InfoJobs.** Its API needs a partner agreement, so it is not connected.
-- **Gmail verification.** Google requires an app review before the `gmail.readonly` scope can be
-  used by people outside the test-user list.
+- **Gmail verification.** Google requires an app review before the `gmail.readonly` and
+  `gmail.send` scopes can be used by people outside the test-user list.
+- **Outlook.** Not connected yet; Microsoft Graph would cover Outlook and Hotmail users.
+- **Email service for production.** Which SMTP provider sends verification and reset emails.
 - **Terms and privacy notice.** The text does not exist yet; `TERMS_VERSION` is a draft marker.
 - **Rate limiting on login and signup** before anything is exposed beyond localhost.

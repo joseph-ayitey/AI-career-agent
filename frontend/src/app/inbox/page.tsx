@@ -5,14 +5,50 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { CopyButton } from "@/components/copy-button";
-import { api, ApiError, EMAIL_CATEGORIES, type EmailCategory, type EmailItem, type GmailStatus } from "@/lib/api";
+import { OutgoingEditor } from "@/components/outgoing-editor";
+import {
+  api,
+  ApiError,
+  EMAIL_CATEGORIES,
+  OUTBOX_ERRORS,
+  type EmailCategory,
+  type EmailItem,
+  type GmailStatus,
+  type Outgoing,
+  type OutboxError,
+} from "@/lib/api";
 import { formatDateTime, poll } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages";
 
-function EmailCard({ email, onChange }: { email: EmailItem; onChange: (e: EmailItem) => void }) {
+function EmailCard({
+  email,
+  onChange,
+  canSend,
+  outgoing: initialOutgoing,
+}: {
+  email: EmailItem;
+  onChange: (e: EmailItem) => void;
+  canSend: boolean;
+  outgoing: Outgoing | null;
+}) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
+  const [outgoing, setOutgoing] = useState<Outgoing | null>(initialOutgoing);
+  const [replyError, setReplyError] = useState<OutboxError | null>(null);
+
+  async function startReply() {
+    setBusy(true);
+    setReplyError(null);
+    try {
+      setOutgoing(await api.startReply(email.id));
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : null;
+      setReplyError((OUTBOX_ERRORS as readonly string[]).includes(code ?? "") ? (code as OutboxError) : "send_failed");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function run(fn: () => Promise<EmailItem>) {
     setBusy(true);
@@ -60,14 +96,43 @@ function EmailCard({ email, onChange }: { email: EmailItem; onChange: (e: EmailI
       )}
       {email.suggestion_state === "accepted" && <p className="saved small-text">{t("inbox.accepted")}</p>}
 
-      {email.draft_reply && (
+      {outgoing ? (
         <div className="draft">
           <p className="no-top">
-            <strong>{t("inbox.draft")}</strong> <span className="muted small-text">{t("inbox.neverSent")}</span>
+            <strong>{t("outbox.replyTitle")}</strong>
           </p>
-          <pre className="draft-text">{email.draft_reply}</pre>
-          <CopyButton text={email.draft_reply} />
+          <OutgoingEditor initial={outgoing} onDiscard={() => setOutgoing(null)} />
         </div>
+      ) : (
+        <>
+          {email.draft_reply && (
+            <div className="draft">
+              <p className="no-top">
+                <strong>{t("inbox.draft")}</strong>{" "}
+                <span className="muted small-text">{canSend ? t("outbox.reviewHint") : t("inbox.neverSent")}</span>
+              </p>
+              <pre className="draft-text">{email.draft_reply}</pre>
+              <div className="actions">
+                {canSend && (
+                  <button type="button" onClick={startReply} disabled={busy}>
+                    {t("outbox.review")}
+                  </button>
+                )}
+                <CopyButton text={email.draft_reply} />
+              </div>
+            </div>
+          )}
+          {!email.draft_reply && canSend && email.category !== "other" && (
+            <button type="button" className="ghost small" onClick={startReply} disabled={busy}>
+              {t("outbox.writeReply")}
+            </button>
+          )}
+          {replyError && (
+            <p className="error" role="alert">
+              {t(`outbox.error.${replyError}`)}
+            </p>
+          )}
+        </>
       )}
 
       <label className="inline-select small-text">
@@ -93,14 +158,16 @@ export default function InboxPage() {
   const { t } = useI18n();
   const [status, setStatus] = useState<GmailStatus | null>(null);
   const [emails, setEmails] = useState<EmailItem[]>([]);
+  const [outbox, setOutbox] = useState<Outgoing[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
 
   const reload = useCallback(async () => {
-    const [s, e] = await Promise.all([api.gmailStatus(), api.emails()]);
+    const [s, e, o] = await Promise.all([api.gmailStatus(), api.emails(), api.outbox()]);
     setStatus(s);
     setEmails(e);
+    setOutbox(o);
     return s;
   }, []);
 
@@ -180,7 +247,7 @@ export default function InboxPage() {
   return (
     <div className="wide">
       <h1>{t("inbox.title")}</h1>
-      <p className="muted">{t("inbox.intro")}</p>
+      <p className="muted">{status?.can_send ? t("outbox.inboxIntro") : t("inbox.intro")}</p>
       {message && <p className="notice">{t(message)}</p>}
 
       {!status.consent ? (
@@ -189,7 +256,7 @@ export default function InboxPage() {
           <ul className="compact-list">
             <li>{t("inbox.consentRead")}</li>
             <li>{t("inbox.consentStore")}</li>
-            <li>{t("inbox.consentNever")}</li>
+            <li>{status?.send_available ? t("outbox.consentSend") : t("inbox.consentNever")}</li>
             <li>{t("inbox.consentDelete")}</li>
           </ul>
           <button type="button" onClick={allow} disabled={busy}>
@@ -219,6 +286,11 @@ export default function InboxPage() {
             {status.demo ? t("inbox.demoConnected") : t("inbox.connectedAs", { email: status.google_email ?? "" })}
           </p>
           {status.demo && <p className="notice demo-notice">{t("inbox.demoNotice")}</p>}
+          {!status.demo && !status.can_send && (
+            <p className="muted small-text">
+              {status.send_available ? t("outbox.reconnectToSend") : t("outbox.sendingOff")}
+            </p>
+          )}
           <p className="muted hint">
             {status.last_sync_at ? t("inbox.lastChecked", { date: formatDateTime(status.last_sync_at) }) : t("inbox.notChecked")}
           </p>
@@ -241,7 +313,13 @@ export default function InboxPage() {
         ) : (
           <div className="cards">
             {emails.map((e) => (
-              <EmailCard key={e.id} email={e} onChange={(u) => setEmails(emails.map((x) => (x.id === u.id ? u : x)))} />
+              <EmailCard
+                key={e.id}
+                email={e}
+                canSend={Boolean(status?.can_send)}
+                outgoing={outbox.find((o) => o.reply_to_email_id === e.id) ?? null}
+                onChange={(u) => setEmails(emails.map((x) => (x.id === u.id ? u : x)))}
+              />
             ))}
           </div>
         ))}

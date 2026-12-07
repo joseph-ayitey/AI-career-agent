@@ -1,11 +1,13 @@
 """Gmail sorting and reply drafts (spec F7). Runs in the worker.
 
-- Read-only: the only scope requested and accepted is gmail.readonly.
+- Reading: gmail.readonly. Sending (approve-and-send, services/outbox.py) adds
+  gmail.send, only when GMAIL_ALLOW_SEND is on. No other scope is ever accepted.
 - Only emails that match a tracked company or recruiting keywords are processed. The
   rest are skipped from their sender, subject and preview alone and never stored.
 - For a matched email only the sender, subject and a short preview are stored; the body
   is read in memory to classify it and draft a reply, then dropped.
-- The app never sends. Drafts are shown for the candidate to copy.
+- The app never sends on its own. A draft goes out only after the candidate approves
+  its final text, from their own mailbox.
 - Disconnecting deletes all stored email data and revokes the token at Google.
 """
 
@@ -40,6 +42,7 @@ from app.models import (
     EmailCategory,
     GmailAccount,
     Job,
+    OutgoingEmail,
     User,
 )
 from app.services.account import verified_facts
@@ -50,6 +53,13 @@ from app.services.tracker import is_forward
 log = logging.getLogger(__name__)
 
 SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
+SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send"
+
+
+def requested_scopes() -> set[str]:
+    return {SCOPE, SEND_SCOPE} if get_settings().gmail_allow_send else {SCOPE}
+
+
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
@@ -155,6 +165,7 @@ class MessageMeta:
     subject: str
     snippet: str
     received_at: datetime | None
+    rfc_message_id: str | None = None
 
 
 class Mailbox(Protocol):
@@ -199,7 +210,7 @@ def auth_url(user_id: uuid.UUID) -> str:
         "client_id": s.google_client_id,
         "redirect_uri": s.google_redirect_uri,
         "response_type": "code",
-        "scope": SCOPE,
+        "scope": " ".join(sorted(requested_scopes())),
         "access_type": "offline",
         "prompt": "consent",
         "include_granted_scopes": "false",
@@ -231,8 +242,8 @@ def connect_with_code(db: Session, user_id: uuid.UUID, code: str) -> None:
         },
     )
     granted = set((tokens.get("scope") or "").split())
-    if granted != {SCOPE}:
-        # Least access: anything more than read-only is refused and revoked at once.
+    if SCOPE not in granted or not granted <= requested_scopes():
+        # Least access: anything beyond what we asked for is refused and revoked at once.
         revoke(tokens.get("refresh_token") or tokens.get("access_token"))
         raise GmailError("unexpected scopes granted")
     refresh = tokens.get("refresh_token")
@@ -244,6 +255,7 @@ def connect_with_code(db: Session, user_id: uuid.UUID, code: str) -> None:
     account.google_email = profile.get("emailAddress")
     account.token_encrypted = encrypt_token(refresh)
     account.demo = False
+    account.can_send = SEND_SCOPE in granted
     account.last_error = None
     db.add(account)
     audit.record(db, "gmail.connected", user_id=user_id)
@@ -328,6 +340,7 @@ class GmailApi:
                     ("format", "metadata"),
                     ("metadataHeaders", "From"),
                     ("metadataHeaders", "Subject"),
+                    ("metadataHeaders", "Message-ID"),
                 ],
             )
             headers = m.get("payload", {}).get("headers", [])
@@ -340,6 +353,7 @@ class GmailApi:
                     subject=_header(headers, "Subject"),
                     snippet=m.get("snippet", ""),
                     received_at=datetime.fromtimestamp(received, tz=UTC) if received else None,
+                    rfc_message_id=_header(headers, "Message-ID") or None,
                 )
             )
             time.sleep(0.05)  # stay well under Gmail's per-user quota
@@ -412,7 +426,7 @@ class DemoMailbox:
         )
 
     def _add(self, mid: str, sender: str, subject: str, body: str, when: datetime) -> None:
-        meta = MessageMeta(mid, mid, sender, subject, body[:200], when)
+        meta = MessageMeta(mid, mid, sender, subject, body[:200], when, f"<{mid}@demo.example>")
         self.messages[mid] = (meta, body)
 
     def search(self, query: str, after: datetime | None) -> list[MessageMeta]:
@@ -595,6 +609,7 @@ def classify_and_store(db, llm, user, meta, body, apps, app_by_id) -> Email | No
         suggested_status=suggestion,
         suggestion_state="pending" if suggestion else None,
         draft_reply=draft,
+        rfc_message_id=(meta.rfc_message_id or "")[:500] or None,
     )
     db.add(email)
     db.commit()
@@ -606,6 +621,8 @@ def disconnect(db: Session, user_id: uuid.UUID) -> bytes | None:
     the worker can revoke it at Google."""
     account = db.get(GmailAccount, user_id)
     token = account.token_encrypted if account and not account.demo else None
+    for row in db.scalars(select(OutgoingEmail).where(OutgoingEmail.user_id == user_id)):
+        db.delete(row)
     for email in db.scalars(select(Email).where(Email.user_id == user_id)):
         db.delete(email)
     if account is not None:

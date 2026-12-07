@@ -165,13 +165,15 @@ def _own_doc(db: Session, user: User, doc_id: uuid.UUID) -> Document:
 
 
 def _app_out(db: Session, row: Application, user_id: uuid.UUID) -> ApplicationOut:
-    pending = len(
-        db.scalars(
-            select(Email.id).where(
-                Email.application_id == row.id, Email.suggestion_state == "pending"
-            )
-        ).all()
-    )
+    from app.services.tracker import is_forward
+
+    suggested = db.scalars(
+        select(Email.suggested_status).where(
+            Email.application_id == row.id, Email.suggestion_state == "pending"
+        )
+    ).all()
+    # Only suggestions that would still move the application forward.
+    pending = sum(1 for s in suggested if s and is_forward(row.status, s))
     return ApplicationOut(
         id=row.id,
         status=row.status,

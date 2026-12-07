@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useCallback, useEffect, useState } from "react";
 
+import { ApplyByEmail } from "@/components/apply-by-email";
 import { DocumentView } from "@/components/document-view";
 import { JobMeta } from "@/components/job-meta";
 import { Questions } from "@/components/questions";
@@ -223,6 +224,13 @@ export function PackView({ params }: { params: Promise<{ id: string }> }) {
           </details>
         )}
       </section>
+
+      <ApplyByEmail
+        appId={id}
+        addresses={pack.job.apply_emails}
+        hasExportedCv={pack.documents.some((d) => d.kind === "cv" && d.status === "exported")}
+        onSent={() => void load()}
+      />
 
       <Questions appId={id} questions={pack.questions} onReload={load} />
 

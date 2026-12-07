@@ -99,7 +99,8 @@ _D = [
         10,
         "Buscamos encargado/a para cafetería de especialidad.\n\nRequisitos:\n"
         "- Experiencia en atención al cliente y caja\n- Experiencia liderando equipos pequeños\n"
-        "- Carnet de manipulador de alimentos (imprescindible)\n- Español y catalán valorables",
+        "- Carnet de manipulador de alimentos (imprescindible)\n- Español y catalán valorables\n\n"
+        "Envía tu CV y carta a feina@cafesdelborn.example",
     ),
     (
         "w8",
@@ -149,7 +150,8 @@ _D = [
         "es",
         9,
         "Contrato temporal de 3 meses para campaña de Navidad.\n\nRequisitos:\n"
-        "- Experiencia en preparación de pedidos\n- Carnet de carretillero valorable",
+        "- Experiencia en preparación de pedidos\n- Carnet de carretillero valorable\n\n"
+        "Candidaturas por correo a rrhh@logisticamediterranea.example",
     ),
     (
         "w12",
