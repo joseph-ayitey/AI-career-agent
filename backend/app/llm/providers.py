@@ -28,7 +28,13 @@ class LLMProvider(Protocol):
     name: str
 
     def complete(
-        self, *, model: str, system: str, messages: list[Message], max_tokens: int
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: list[Message],
+        max_tokens: int,
+        prompt_id: str = "",
     ) -> ProviderResult: ...
 
 
@@ -46,7 +52,13 @@ class FakeProvider:
         self.calls: list[list[Message]] = []
 
     def complete(
-        self, *, model: str, system: str, messages: list[Message], max_tokens: int
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: list[Message],
+        max_tokens: int,
+        prompt_id: str = "",
     ) -> ProviderResult:
         self.calls.append(list(messages))
         text = self.responder(messages)
@@ -83,7 +95,13 @@ class AnthropicProvider:
         self.effort = effort
 
     def complete(
-        self, *, model: str, system: str, messages: list[Message], max_tokens: int
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: list[Message],
+        max_tokens: int,
+        prompt_id: str = "",
     ) -> ProviderResult:
         import anthropic
 

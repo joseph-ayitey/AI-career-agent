@@ -2,7 +2,22 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app import audit
-from app.models import AuditLog, Consent, CvUpload, Preferences, ProfileFact, User
+from app.models import (
+    Application,
+    AuditLog,
+    Consent,
+    ContactDetails,
+    CvUpload,
+    Document,
+    Email,
+    GmailAccount,
+    Job,
+    Match,
+    Preferences,
+    ProfileFact,
+    ScreeningAnswer,
+    User,
+)
 from app.storage import Storage, user_prefix
 
 
@@ -109,6 +124,110 @@ def export_user_data(db: Session, user: User, storage: Storage) -> dict:
             for u in uploads
         ],
         "files": storage.list(user_prefix(user.id)),
+        **export_job_search_data(db, user),
+    }
+
+
+def _iso(value) -> str | None:
+    return value.isoformat() if value else None
+
+
+def export_job_search_data(db: Session, user: User) -> dict:
+    """Milestones 3 to 6: contact details, matches, applications, documents, emails."""
+    contact = db.get(ContactDetails, user.id)
+    matches = db.execute(
+        select(Match, Job).join(Job, Job.id == Match.job_id).where(Match.user_id == user.id)
+    ).all()
+    apps = db.execute(
+        select(Application, Job)
+        .join(Job, Job.id == Application.job_id)
+        .where(Application.user_id == user.id)
+    ).all()
+    docs = db.scalars(select(Document).where(Document.user_id == user.id)).all()
+    app_ids = [a.id for a, _ in apps]
+    answers = (
+        db.scalars(select(ScreeningAnswer).where(ScreeningAnswer.application_id.in_(app_ids))).all()
+        if app_ids
+        else []
+    )
+    gmail = db.get(GmailAccount, user.id)
+    emails = db.scalars(select(Email).where(Email.user_id == user.id)).all()
+    return {
+        "contact_details": None
+        if contact is None
+        else {
+            "full_name": contact.full_name,
+            "email": contact.email,
+            "phone": contact.phone,
+            "city": contact.city,
+            "links": contact.links,
+        },
+        "matches": [
+            {
+                "job": f"{j.title} · {j.company}",
+                "score": m.score,
+                "summary": m.summary,
+                "requirements": m.requirements,
+                "feedback": m.feedback,
+                "feedback_note": m.feedback_note,
+            }
+            for m, j in matches
+        ],
+        "applications": [
+            {
+                "id": str(a.id),
+                "job": f"{j.title} · {j.company}",
+                "status": a.status,
+                "notes": a.notes,
+                "applied_at": _iso(a.applied_at),
+                "history": [
+                    {
+                        "from": e.from_status,
+                        "to": e.to_status,
+                        "source": e.source,
+                        "at": _iso(e.created_at),
+                    }
+                    for e in a.events
+                ],
+            }
+            for a, j in apps
+        ],
+        "documents": [
+            {
+                "id": str(d.id),
+                "application_id": str(d.application_id),
+                "kind": d.kind,
+                "version": d.version,
+                "status": d.status,
+                "text": [b["text"] for b in d.blocks],
+                "claims": [
+                    {"text": c.text, "fact_ids": c.fact_ids, "status": c.status} for c in d.claims
+                ],
+            }
+            for d in docs
+        ],
+        "screening_answers": [
+            {"application_id": str(q.application_id), "question": q.question, "answer": q.answer}
+            for q in answers
+        ],
+        "gmail": None
+        if gmail is None
+        else {
+            "google_email": gmail.google_email,
+            "demo": gmail.demo,
+            "connected_at": _iso(gmail.connected_at),
+        },
+        "emails": [
+            {
+                "sender": e.sender,
+                "subject": e.subject,
+                "snippet": e.snippet,
+                "category": e.user_category or e.category,
+                "draft_reply": e.draft_reply,
+                "received_at": _iso(e.received_at),
+            }
+            for e in emails
+        ],
     }
 
 
@@ -119,19 +238,24 @@ def remove_cv_files(db: Session, user: User, storage: Storage) -> int:
     return removed
 
 
-def delete_account(db: Session, user: User, storage: Storage) -> None:
+def delete_account(db: Session, user: User, storage: Storage) -> bytes | None:
     """Remove all personal data for a user.
 
     - Files under the user's storage prefix are deleted first, so a storage failure
       leaves the account intact and the user can retry.
-    - Consents, CV uploads, profile facts and preferences cascade with the user
-      (later: matches, documents, emails).
+    - Every other table (facts, preferences, matches, applications, documents, claims,
+      emails, Gmail connection, pasted jobs) cascades with the user in the database.
     - Audit rows are kept for cost accounting but anonymised.
+
+    Returns the encrypted Gmail token, if any, so the caller can have it revoked.
     """
     user_id = user.id
     storage.delete_prefix(user_prefix(user_id))
+    gmail = db.get(GmailAccount, user_id)
+    token = gmail.token_encrypted if gmail is not None and not gmail.demo else None
 
     db.execute(update(AuditLog).where(AuditLog.user_id == user_id).values(user_id=None, details={}))
     db.delete(user)
     audit.record(db, "account.deleted")
     db.commit()
+    return token

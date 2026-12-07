@@ -32,6 +32,29 @@ class Settings(BaseSettings):
     llm_pricing_file: str | None = None
     llm_effort: str = "medium"  # low | medium | high | xhigh | max
 
+    # Job discovery (F2)
+    adzuna_app_id: str | None = None
+    adzuna_app_key: str | None = None
+    job_max_age_days: int = 45  # older listings are hidden as stale
+
+    # Matching (F3)
+    match_llm_top_n: int = 10  # jobs per run that get the full LLM assessment
+    match_keep_top: int = 60  # jobs kept after the cheap filter, ranked by similarity
+    match_essential_cap: int = 40  # highest score when an essential requirement is missing
+    # Monthly LLM budget in USD for the whole app. When reached, the LLM stages pause and
+    # an audit entry "budget.exceeded" is written. None = no limit. Set before the pilot.
+    monthly_budget_usd: float | None = None
+
+    # Gmail (F7). Without a Google client, only the demo inbox is available.
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    google_redirect_uri: str = "http://localhost:3000/api/gmail/callback"
+    # Fernet key for Gmail tokens, separate from every other secret.
+    # Generate one with: python scripts/new_gmail_key.py
+    gmail_token_key: str | None = None
+    gmail_lookback_days: int = 60
+    app_base_url: str = "http://localhost:3000"
+
     # One model per task, so each can be tuned or swapped on its own (env: LLM_MODEL_<TASK>).
     # All start on Claude Opus 5.5; change one only after measuring quality on that task.
     llm_model_cv_extraction: str = "claude-opus-5-5"  # F1: CV -> profile facts

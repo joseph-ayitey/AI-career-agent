@@ -1,3 +1,5 @@
+import base64
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
@@ -15,6 +17,7 @@ from app.services.account import (
     remove_cv_files,
 )
 from app.storage import Storage, get_storage
+from app.tasks import Queue, get_queue
 
 router = APIRouter(prefix="/account", tags=["account"])
 
@@ -38,6 +41,7 @@ def set_consent(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     storage: Storage = Depends(get_storage),
+    queue: Queue = Depends(get_queue),
 ):
     if body.consent_type == ConsentType.TERMS and not body.granted:
         raise HTTPException(
@@ -55,6 +59,13 @@ def set_consent(
         # Least data: without consent we have no reason to keep the CV file itself.
         # Facts stay: they are the candidate's own profile, which they can edit or delete.
         remove_cv_files(db, user, storage)
+    if body.consent_type == ConsentType.GMAIL_ACCESS and not body.granted:
+        # Without consent there is no Gmail access: disconnect and delete stored emails.
+        from app.services.gmail import disconnect
+
+        token = disconnect(db, user.id)
+        if token:
+            queue.enqueue("gmail.revoke", base64.b64encode(token).decode())
     audit.record(
         db,
         "consent.granted" if body.granted else "consent.withdrawn",
@@ -90,10 +101,13 @@ def delete_my_account(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     storage: Storage = Depends(get_storage),
+    queue: Queue = Depends(get_queue),
 ) -> None:
     if not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Password is incorrect")
-    delete_account(db, user, storage)
+    token = delete_account(db, user, storage)
+    if token:
+        queue.enqueue("gmail.revoke", base64.b64encode(token).decode())
     response.delete_cookie(get_settings().session_cookie_name, path="/")
 
 
