@@ -1,0 +1,3 @@
+{
+  "example-model": { "input_per_mtok": 1.0, "output_per_mtok": 5.0 }
+}
