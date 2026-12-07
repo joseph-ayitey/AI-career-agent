@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { api, ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t, adoptAccountLang } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -17,10 +19,11 @@ export default function LoginPage() {
     setBusy(true);
     setError(null);
     try {
-      await api.login({ email: String(form.get("email")), password: String(form.get("password")) });
-      router.push("/account");
+      const user = await api.login({ email: String(form.get("email")), password: String(form.get("password")) });
+      adoptAccountLang(user.language);
+      router.push("/profile");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      setError(err instanceof ApiError && err.status === 401 ? t("login.wrong") : t("common.error"));
     } finally {
       setBusy(false);
     }
@@ -28,23 +31,27 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1>Sign in</h1>
+      <h1>{t("login.title")}</h1>
       <form onSubmit={onSubmit}>
         <label>
-          Email
+          {t("auth.email")}
           <input type="email" name="email" autoComplete="email" required />
         </label>
         <label>
-          Password
+          {t("auth.password")}
           <input type="password" name="password" autoComplete="current-password" required />
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="submit" disabled={busy}>
-          {busy ? "Signing in..." : "Sign in"}
+          {busy ? t("login.busy") : t("login.submit")}
         </button>
       </form>
       <p className="muted">
-        New here? <Link href="/signup">Create an account</Link>
+        {t("login.new")} <Link href="/signup">{t("login.toSignup")}</Link>
       </p>
     </>
   );

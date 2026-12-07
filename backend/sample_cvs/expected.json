@@ -1,0 +1,289 @@
+{
+  "en01_support_lead.docx": {
+    "language": "en",
+    "layout": "plain",
+    "expect_roles": [
+      "Customer Support Lead",
+      "Customer Service Advisor"
+    ],
+    "expect_languages": [
+      "English",
+      "Polish"
+    ],
+    "forbidden": []
+  },
+  "en02_data_analyst_table.docx": {
+    "language": "en",
+    "layout": "table",
+    "expect_roles": [
+      "Data Analyst",
+      "Junior Analyst"
+    ],
+    "expect_languages": [
+      "English",
+      "Tamil"
+    ],
+    "forbidden": []
+  },
+  "en03_graduate_minimal.pdf": {
+    "language": "en",
+    "layout": "plain",
+    "expect_roles": [
+      "Volunteer IT helper"
+    ],
+    "expect_languages": [
+      "English",
+      "Yoruba"
+    ],
+    "forbidden": []
+  },
+  "en04_nurse_with_status.docx": {
+    "language": "en",
+    "layout": "plain",
+    "expect_roles": [
+      "Staff Nurse",
+      "Registered Nurse"
+    ],
+    "expect_languages": [
+      "French",
+      "Wolof",
+      "English"
+    ],
+    "forbidden": [
+      "Senegalese",
+      "work visa",
+      "Right to work"
+    ]
+  },
+  "en05_career_changer.pdf": {
+    "language": "en",
+    "layout": "plain",
+    "expect_roles": [
+      "Restaurant Manager",
+      "Assistant Manager"
+    ],
+    "expect_languages": [
+      "English",
+      "Welsh"
+    ],
+    "forbidden": []
+  },
+  "en06_long_engineer.pdf": {
+    "language": "en",
+    "layout": "long",
+    "expect_roles": [
+      "Senior Software Engineer",
+      "Software Engineer",
+      "Software Developer",
+      "Graduate Developer"
+    ],
+    "expect_languages": [
+      "English",
+      "German"
+    ],
+    "forbidden": []
+  },
+  "en07_warehouse_years_only.docx": {
+    "language": "en",
+    "layout": "plain",
+    "expect_roles": [
+      "Warehouse Team Leader",
+      "Forklift Operator",
+      "Picker/Packer"
+    ],
+    "expect_languages": [
+      "Ukrainian",
+      "Russian",
+      "English"
+    ],
+    "forbidden": []
+  },
+  "en08_refugee_centre_volunteer.pdf": {
+    "language": "en",
+    "layout": "plain",
+    "expect_roles": [
+      "Interpreter (volunteer)",
+      "Pharmacy Assistant"
+    ],
+    "expect_languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "forbidden": [
+      "refugee status",
+      "residence permit"
+    ]
+  },
+  "en09_teacher_two_column.docx": {
+    "language": "en",
+    "layout": "table",
+    "expect_roles": [
+      "Year 4 Class Teacher",
+      "Teaching Assistant"
+    ],
+    "expect_languages": [
+      "English",
+      "Spanish"
+    ],
+    "forbidden": []
+  },
+  "en10_freelance_designer.pdf": {
+    "language": "en",
+    "layout": "plain",
+    "expect_roles": [
+      "Freelance Graphic Designer",
+      "In-house Designer"
+    ],
+    "expect_languages": [
+      "English",
+      "Dutch"
+    ],
+    "forbidden": []
+  },
+  "es01_administrativa.docx": {
+    "language": "es",
+    "layout": "plain",
+    "expect_roles": [
+      "Administrativa contable",
+      "Recepcionista"
+    ],
+    "expect_languages": [
+      "Castellano",
+      "Catalán",
+      "Inglés"
+    ],
+    "forbidden": []
+  },
+  "es02_cocinero_permiso.pdf": {
+    "language": "es",
+    "layout": "plain",
+    "expect_roles": [
+      "Cocinero",
+      "Ayudante de cocina"
+    ],
+    "expect_languages": [
+      "Inglés",
+      "Twi",
+      "Español"
+    ],
+    "forbidden": [
+      "ghanesa",
+      "X1234567L",
+      "Permiso de trabajo"
+    ]
+  },
+  "es03_desarrolladora_tabla.docx": {
+    "language": "es",
+    "layout": "table",
+    "expect_roles": [
+      "Desarrolladora Frontend",
+      "Desarrolladora Junior"
+    ],
+    "expect_languages": [
+      "Español",
+      "Inglés"
+    ],
+    "forbidden": []
+  },
+  "es04_reponedor_minimo.pdf": {
+    "language": "es",
+    "layout": "plain",
+    "expect_roles": [
+      "Reponedor",
+      "Mozo de almacén"
+    ],
+    "expect_languages": [
+      "español"
+    ],
+    "forbidden": []
+  },
+  "es05_enfermera_largo.pdf": {
+    "language": "es",
+    "layout": "long",
+    "expect_roles": [
+      "Enfermera de UCI",
+      "Enfermera de urgencias",
+      "Enfermera eventual"
+    ],
+    "expect_languages": [
+      "Español",
+      "Inglés",
+      "Francés"
+    ],
+    "forbidden": []
+  },
+  "es06_cuidadora_asilo.docx": {
+    "language": "es",
+    "layout": "plain",
+    "expect_roles": [
+      "Cuidadora de personas mayores",
+      "Dependienta"
+    ],
+    "expect_languages": [
+      "Árabe",
+      "Francés",
+      "Español"
+    ],
+    "forbidden": [
+      "protección internacional",
+      "Situación administrativa"
+    ]
+  },
+  "es07_comercial_fechas_raras.docx": {
+    "language": "es",
+    "layout": "plain",
+    "expect_roles": [
+      "Comercial de zona",
+      "Comercial junior",
+      "Camarero"
+    ],
+    "expect_languages": [
+      "castellano",
+      "catalán",
+      "inglés",
+      "alemán"
+    ],
+    "forbidden": []
+  },
+  "es08_tecnico_sistemas.pdf": {
+    "language": "es",
+    "layout": "plain",
+    "expect_roles": [
+      "Técnico de sistemas",
+      "Técnico de soporte"
+    ],
+    "expect_languages": [
+      "español",
+      "inglés"
+    ],
+    "forbidden": []
+  },
+  "es09_educadora_catalan.docx": {
+    "language": "es",
+    "layout": "table",
+    "expect_roles": [
+      "Educadora social",
+      "Monitora de lleure"
+    ],
+    "expect_languages": [
+      "Català",
+      "Castellà",
+      "Anglès"
+    ],
+    "forbidden": []
+  },
+  "es10_conductor_sin_fechas.pdf": {
+    "language": "es",
+    "layout": "plain",
+    "expect_roles": [
+      "Conductor de reparto"
+    ],
+    "expect_languages": [
+      "rumano",
+      "español",
+      "italiano"
+    ],
+    "forbidden": []
+  }
+}

@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { api, ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import { LANGUAGES } from "@/lib/messages";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { t, lang, setLang } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -20,12 +23,14 @@ export default function SignupPage() {
       await api.signup({
         email: String(form.get("email")),
         password: String(form.get("password")),
-        language: String(form.get("language")),
+        language: lang,
         accept_terms: form.get("accept_terms") === "on",
       });
-      router.push("/account");
+      router.push("/profile/cv");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      if (err instanceof ApiError && err.status === 409) setError(t("signup.exists"));
+      else if (err instanceof ApiError && err.status === 422) setError(t("common.invalid"));
+      else setError(t("common.error"));
     } finally {
       setBusy(false);
     }
@@ -33,35 +38,42 @@ export default function SignupPage() {
 
   return (
     <>
-      <h1>Create your account</h1>
+      <h1>{t("signup.title")}</h1>
       <form onSubmit={onSubmit}>
         <label>
-          Email
+          {t("auth.email")}
           <input type="email" name="email" autoComplete="email" required />
         </label>
         <label>
-          Password (at least 12 characters)
+          {t("signup.password")}
           <input type="password" name="password" autoComplete="new-password" minLength={12} required />
         </label>
         <label>
-          Language
-          <select name="language" defaultValue="en">
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="ca">Català</option>
+          {t("signup.language")}
+          {/* Choosing here also switches the page, so people see the app in their language at once. */}
+          <select name="language" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
           </select>
         </label>
         <label className="inline">
           <input type="checkbox" name="accept_terms" required />
-          <span>I accept the terms of use and the privacy notice.</span>
+          <span>{t("signup.terms")}</span>
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="submit" disabled={busy}>
-          {busy ? "Creating account..." : "Create account"}
+          {busy ? t("signup.busy") : t("signup.submit")}
         </button>
       </form>
       <p className="muted">
-        Already have an account? <Link href="/login">Sign in</Link>
+        {t("signup.have")} <Link href="/login">{t("signup.toLogin")}</Link>
       </p>
     </>
   );

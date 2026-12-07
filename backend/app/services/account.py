@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app import audit
@@ -110,6 +110,13 @@ def export_user_data(db: Session, user: User, storage: Storage) -> dict:
         ],
         "files": storage.list(user_prefix(user.id)),
     }
+
+
+def remove_cv_files(db: Session, user: User, storage: Storage) -> int:
+    """Delete every stored CV file and its upload record. The caller commits."""
+    removed = storage.delete_prefix(f"{user_prefix(user.id)}cv/")
+    db.execute(delete(CvUpload).where(CvUpload.user_id == user.id))
+    return removed
 
 
 def delete_account(db: Session, user: User, storage: Storage) -> None:

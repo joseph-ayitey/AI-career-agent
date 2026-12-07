@@ -40,6 +40,10 @@ class ConsentOut(BaseModel):
     created_at: datetime
 
 
+class LanguageIn(BaseModel):
+    language: Language
+
+
 class DeleteAccountIn(BaseModel):
     password: str = Field(max_length=256)
 
@@ -108,6 +112,7 @@ class ProfileOut(BaseModel):
     facts: list[FactOut]
     verified_count: int
     pending_count: int
+    demo_mode: bool = False  # LLM_PROVIDER=demo: CV reading returns an example profile
 
 
 class PreferencesIO(BaseModel):

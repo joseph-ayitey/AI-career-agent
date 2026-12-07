@@ -17,15 +17,18 @@ class Settings(BaseSettings):
     session_cookie_name: str = "session"
     cookie_secure: bool = False
 
-    # Storage (S3-compatible; MinIO locally)
+    # Storage (S3-compatible; SeaweedFS locally)
     s3_endpoint_url: str | None = None
     s3_bucket: str = "career-agent"
     s3_access_key: str | None = None
     s3_secret_key: str | None = None
     s3_region: str = "eu-west-1"
+    # Encryption at rest for every object. On in production; the local SeaweedFS stand-in
+    # does not support it, so docker-compose sets this to "" (off) for development only.
+    s3_server_side_encryption: str = "AES256"
 
     # LLM
-    llm_provider: str = "fake"  # "fake" or "anthropic"
+    llm_provider: str = "fake"  # "fake" (tests), "demo" (no key, example CV) or "anthropic"
     llm_pricing_file: str | None = None
     llm_effort: str = "medium"  # low | medium | high | xhigh | max
 

@@ -95,3 +95,27 @@ def test_delete_removes_all_personal_data(client, signed_up, storage, db):
 
 def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_s3_encrypts_objects_unless_turned_off(monkeypatch):
+    """Production writes must ask S3 for encryption at rest; only local dev turns it off."""
+    from app.config import get_settings
+    from app.storage import S3Storage
+
+    calls = []
+
+    class FakeClient:
+        def put_object(self, **kwargs):
+            calls.append(kwargs)
+
+    def build(sse):
+        monkeypatch.setattr(get_settings(), "s3_server_side_encryption", sse)
+        monkeypatch.setattr(S3Storage, "_ensure_bucket", lambda self: None)
+        storage = S3Storage()
+        storage.client = FakeClient()
+        storage.put("users/x/cv/a.pdf", b"%PDF", "application/pdf")
+
+    build("AES256")
+    build("")
+    assert calls[0]["ServerSideEncryption"] == "AES256"
+    assert "ServerSideEncryption" not in calls[1]
