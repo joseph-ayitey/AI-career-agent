@@ -1,10 +1,10 @@
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
-from app.models import ConsentType
+from app.models import ConsentType, FactType
 
 Language = Literal["en", "es", "ca"]
 
@@ -42,3 +42,79 @@ class ConsentOut(BaseModel):
 
 class DeleteAccountIn(BaseModel):
     password: str = Field(max_length=256)
+
+
+# --- Profile (F1) ---------------------------------------------------------------------
+
+DatePart = Annotated[str, StringConstraints(pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$")]
+Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+WorkMode = Literal["remote", "hybrid", "onsite"]
+ContractType = Literal["permanent", "temporary", "freelance", "internship", "part_time"]
+
+
+class CvUploadOut(BaseModel):
+    id: uuid.UUID
+    file_type: str
+    status: str
+    error: str | None
+    created_at: datetime
+    processed_at: datetime | None
+
+
+class FactOut(BaseModel):
+    id: uuid.UUID
+    parent_id: uuid.UUID | None
+    fact_type: FactType
+    source: str
+    title: str
+    organisation: str | None
+    description: str | None
+    level: str | None
+    start_date: str | None
+    end_date: str | None
+    is_current: bool
+    verified: bool
+
+
+class FactIn(BaseModel):
+    """A fact the candidate adds by hand. It counts as verified: they wrote it."""
+
+    fact_type: FactType
+    parent_id: uuid.UUID | None = None
+    title: Short
+    organisation: Annotated[str, StringConstraints(max_length=300)] | None = None
+    description: Annotated[str, StringConstraints(max_length=5000)] | None = None
+    level: Annotated[str, StringConstraints(max_length=50)] | None = None
+    start_date: DatePart | None = None
+    end_date: DatePart | None = None
+    is_current: bool = False
+
+
+class FactUpdate(BaseModel):
+    """Only the fields sent are changed. Send verified=true to confirm a fact."""
+
+    title: Short | None = None
+    organisation: Annotated[str, StringConstraints(max_length=300)] | None = None
+    description: Annotated[str, StringConstraints(max_length=5000)] | None = None
+    level: Annotated[str, StringConstraints(max_length=50)] | None = None
+    start_date: DatePart | None = None
+    end_date: DatePart | None = None
+    is_current: bool | None = None
+    verified: bool | None = None
+
+
+class ProfileOut(BaseModel):
+    latest_upload: CvUploadOut | None
+    facts: list[FactOut]
+    verified_count: int
+    pending_count: int
+
+
+class PreferencesIO(BaseModel):
+    target_titles: list[Short] = Field(default_factory=list, max_length=20)
+    locations: list[Short] = Field(default_factory=list, max_length=20)
+    work_modes: list[WorkMode] = Field(default_factory=list)
+    contract_types: list[ContractType] = Field(default_factory=list)
+    work_languages: list[Short] = Field(default_factory=list, max_length=10)
+    min_salary: int | None = Field(None, ge=0, le=10_000_000)
+    salary_currency: Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")] = "EUR"

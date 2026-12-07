@@ -12,7 +12,7 @@ shared doc "AI Career Agent: MVP Specification".
 | Milestone | State |
 | --- | --- |
 | 1. Foundations: auth, consent, account deletion, audit log, storage, LLM wrapper | Done |
-| 2. Verified profile (F1) | Next |
+| 2. Verified profile (F1) | In progress: backend done, screens next |
 | 3. Discovery and matching (F2, F3) | |
 | 4. Documents (F4, F5) | |
 | 5. Tracker (F6) | |
@@ -101,9 +101,29 @@ These come from the MVP spec and are not optional:
    hold ids and short labels only.
 6. **Every LLM call goes through `app.llm.LLMClient`**, with a prompt id and version.
 
+## AI models
+
+Every LLM call uses Claude through `app.llm.LLMClient`. Each task has its own model setting, so one
+can be changed without touching the others. All start on **Claude Opus 5.5** (`claude-opus-5-5`).
+
+| Task | Setting | Feature |
+| --- | --- | --- |
+| CV extraction | `LLM_MODEL_CV_EXTRACTION` | F1 (in use) |
+| Job parsing (manual add) | `LLM_MODEL_JOB_PARSING` | F2 |
+| Match scoring | `LLM_MODEL_MATCH_SCORING` | F3 |
+| Tailored CV and cover letter | `LLM_MODEL_DOCUMENT_WRITING` | F4 |
+| Claim check | `LLM_MODEL_CLAIM_CHECK` | F4 |
+| Screening answers | `LLM_MODEL_SCREENING_ANSWERS` | F5 |
+| Email sorting | `LLM_MODEL_EMAIL_CLASSIFICATION` | F7 |
+| Reply drafts | `LLM_MODEL_EMAIL_REPLY` | F7 |
+
+To use the real model locally, set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `.env`
+(key from https://platform.claude.com), then `docker compose up -d`. Prices for cost logging are in
+`backend/app/llm/pricing.json`. With `LLM_PROVIDER=fake` nothing is sent anywhere.
+
 ## Decisions still open
 
-- **LLM provider.** The wrapper uses a `fake` provider for now. Adding a real one is one class in
-  `backend/app/llm/providers.py`. Prices go in a JSON file (see `pricing.example.json`), never in code.
+- **Embeddings for matching (F3).** Claude has no embeddings model, so the cheap first stage of
+  scoring needs a separate embeddings provider. Decide before milestone 3.
 - **Terms and privacy notice.** The text does not exist yet; `TERMS_VERSION` is a draft marker.
 - **Rate limiting on login and signup** before anything is exposed beyond localhost.
