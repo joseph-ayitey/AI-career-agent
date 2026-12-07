@@ -187,6 +187,7 @@ def get_profile(user: User = Depends(get_current_user), db: Session = Depends(ge
         facts=[_fact_out(f) for f in facts],
         verified_count=verified,
         pending_count=len(facts) - verified,
+        demo_mode=get_settings().llm_provider == "demo",
     )
 
 

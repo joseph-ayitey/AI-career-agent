@@ -124,4 +124,8 @@ def build_provider(name: str, effort: str = "medium") -> LLMProvider:
         return FakeProvider()
     if name == "anthropic":
         return AnthropicProvider(effort=effort)
+    if name == "demo":
+        from app.llm.demo import DemoProvider  # imported here: demo.py imports this module
+
+        return DemoProvider()
     raise ValueError(f"Unknown LLM provider '{name}'. Add it in app/llm/providers.py.")

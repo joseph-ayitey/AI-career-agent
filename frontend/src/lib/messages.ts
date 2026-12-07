@@ -69,6 +69,8 @@ const en = {
   "account.wrongPassword": "Password is incorrect.",
 
   "cv.title": "Upload your CV",
+  "demo.banner":
+    "Demo mode: no CV is actually read. Every upload gives the same example profile, marked (demo). Nothing is sent to an AI service.",
   "cv.intro":
     "The agent reads your CV and turns it into a list of facts: your roles, education, skills and languages. You then check each fact. Nothing is used until you have confirmed it.",
   "cv.consentTitle": "First, your permission",
@@ -270,6 +272,8 @@ const es: Dictionary = {
   "account.wrongPassword": "La contraseña no es correcta.",
 
   "cv.title": "Sube tu CV",
+  "demo.banner":
+    "Modo demo: no se lee ningún CV de verdad. Cada subida da el mismo perfil de ejemplo, marcado como (demo). No se envía nada a ningún servicio de IA.",
   "cv.intro":
     "El agente lee tu CV y lo convierte en una lista de datos: tus puestos, formación, competencias e idiomas. Después revisas cada dato. No se usa nada hasta que lo confirmas.",
   "cv.consentTitle": "Primero, tu permiso",
@@ -469,6 +473,8 @@ const ca: Dictionary = {
   "account.wrongPassword": "La contrasenya no és correcta.",
 
   "cv.title": "Puja el teu CV",
+  "demo.banner":
+    "Mode demo: no es llegeix cap CV de debò. Cada pujada dona el mateix perfil d'exemple, marcat com a (demo). No s'envia res a cap servei d'IA.",
   "cv.intro":
     "L'agent llegeix el teu CV i el converteix en una llista de dades: els teus llocs de feina, formació, competències i idiomes. Després revises cada dada. No es fa servir res fins que ho confirmes.",
   "cv.consentTitle": "Primer, el teu permís",

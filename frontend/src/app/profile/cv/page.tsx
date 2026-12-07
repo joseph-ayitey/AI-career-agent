@@ -27,6 +27,7 @@ export default function UploadCvPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage>("loading");
   const [pendingFacts, setPendingFacts] = useState(0);
+  const [demo, setDemo] = useState(false);
   const [upload, setUpload] = useState<CvUpload | null>(null);
   // Message key (plus values) rather than text, so it follows a language switch.
   const [error, setError] = useState<MessageKey | null>(null);
@@ -39,6 +40,7 @@ export default function UploadCvPage() {
         if (cancelled) return;
         const granted = consents.some((c) => c.consent_type === "cv_processing" && c.granted);
         setPendingFacts(profile.pending_count);
+        setDemo(profile.demo_mode);
         const latest = profile.latest_upload;
         if (latest && (latest.status === "uploaded" || latest.status === "processing")) {
           setUpload(latest);
@@ -117,6 +119,7 @@ export default function UploadCvPage() {
     <>
       <h1>{t("cv.title")}</h1>
       <p className="muted">{t("cv.intro")}</p>
+      {demo && <p className="notice demo-notice">{t("demo.banner")}</p>}
 
       {stage === "needs-consent" && (
         <div className="panel">

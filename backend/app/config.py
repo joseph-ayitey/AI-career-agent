@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     s3_server_side_encryption: str = "AES256"
 
     # LLM
-    llm_provider: str = "fake"  # "fake" or "anthropic"
+    llm_provider: str = "fake"  # "fake" (tests), "demo" (no key, example CV) or "anthropic"
     llm_pricing_file: str | None = None
     llm_effort: str = "medium"  # low | medium | high | xhigh | max
 

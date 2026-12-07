@@ -33,6 +33,7 @@ export default function ProfilePage() {
   const { t } = useI18n();
   const [facts, setFacts] = useState<Fact[] | null>(null);
   const [onlyPending, setOnlyPending] = useState(false);
+  const [demo, setDemo] = useState(false);
   const [adding, setAdding] = useState<{ type: FactType; parentId?: string } | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
 
@@ -40,7 +41,11 @@ export default function ProfilePage() {
     let cancelled = false;
     api
       .profile()
-      .then((p) => !cancelled && setFacts(p.facts))
+      .then((p) => {
+        if (cancelled) return;
+        setFacts(p.facts);
+        setDemo(p.demo_mode);
+      })
       .catch((err) => {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 401) router.replace("/login");
@@ -130,6 +135,7 @@ export default function ProfilePage() {
     <div className="wide">
       <h1>{t("profile.title")}</h1>
       <p className="muted">{t("profile.intro")}</p>
+      {demo && <p className="notice demo-notice">{t("demo.banner")}</p>}
 
       <div className="progress-panel" role="status" aria-live="polite">
         <div className="progress-text">

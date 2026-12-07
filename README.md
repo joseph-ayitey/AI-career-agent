@@ -144,7 +144,14 @@ can be changed without touching the others. All start on **Claude Opus 5.5** (`c
 
 To use the real model locally, set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `.env`
 (key from https://platform.claude.com), then `docker compose up -d`. Prices for cost logging are in
-`backend/app/llm/pricing.json`. With `LLM_PROVIDER=fake` nothing is sent anywhere.
+`backend/app/llm/pricing.json`.
+
+**Demo mode (no API key).** Set `LLM_PROVIDER=demo` in `.env` and run
+`docker compose up -d --force-recreate api worker`. Every CV upload then gives the same invented
+example profile (organisations marked "(demo)"), so the upload, review and confirm screens can be
+tested end to end. Nothing is sent to an AI service and nothing is billed. The CV and profile
+screens show a yellow banner while it is on. Only CV reading is covered; never use it in
+production. `LLM_PROVIDER=fake` is for the automated tests only.
 
 ## Decisions still open
 

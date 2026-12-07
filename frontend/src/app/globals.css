@@ -228,6 +228,12 @@ legend {
   margin: 0;
 }
 
+.demo-notice {
+  background: #fff6e0;
+  border-left-color: #e0a100;
+  margin-bottom: 16px;
+}
+
 .saved {
   color: #0b7a6c;
   font-weight: 700;

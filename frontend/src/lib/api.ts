@@ -49,6 +49,7 @@ export type Profile = {
   facts: Fact[];
   verified_count: number;
   pending_count: number;
+  demo_mode: boolean;
 };
 
 export type WorkMode = "remote" | "hybrid" | "onsite";
