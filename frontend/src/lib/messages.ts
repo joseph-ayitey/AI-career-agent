@@ -6,7 +6,9 @@
  * Translations were written by the developer and should be reviewed by native speakers.
  */
 
-const en = {
+import { caMvp, enMvp, esMvp } from "./messages-mvp";
+
+const enBase = {
   "nav.profile": "Profile",
   "nav.upload": "Upload CV",
   "nav.preferences": "Preferences",
@@ -206,10 +208,13 @@ const en = {
   "tags.max": "Up to {max}",
 };
 
+const en = { ...enBase, ...enMvp };
+
 export type MessageKey = keyof typeof en;
 type Dictionary = Record<MessageKey, string>;
 
 const es: Dictionary = {
+  ...esMvp,
   "nav.profile": "Perfil",
   "nav.upload": "Subir CV",
   "nav.preferences": "Preferencias",
@@ -411,6 +416,7 @@ const es: Dictionary = {
 };
 
 const ca: Dictionary = {
+  ...caMvp,
   "nav.profile": "Perfil",
   "nav.upload": "Puja el CV",
   "nav.preferences": "Preferències",

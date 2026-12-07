@@ -211,3 +211,14 @@ def test_every_default_sensitive_question_is_caught_in_every_language():
         categories = [sensitive_question_category(q) for q in questions]
         assert categories[-2:] == ["work_authorisation", "salary"], lang
         assert categories[:-2] == [None] * (len(questions) - 2), lang
+
+
+def test_skipping_straight_to_interview_counts_as_sent(client, profile, demo_jobs, queue, db):
+    job = db.scalar(select(Job).where(Job.title == "Warehouse Shift Supervisor"))
+    app_id = client.post("/applications", json={"job_id": str(job.id)}).json()["id"]
+    resp = client.patch(f"/applications/{app_id}", json={"status": "interview"})
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["applied_at"] is not None
+    stats = client.get("/applications/stats").json()
+    assert stats["applications_sent"] == 1
+    assert stats["interviews"] == 1

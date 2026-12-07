@@ -1,6 +1,7 @@
 """F4: tailored documents, the claim check, export, versions."""
 
 import json
+import uuid
 
 from sqlalchemy import select
 
@@ -208,3 +209,45 @@ def test_spanish_job_gets_spanish_documents(client, profile, demo_jobs, queue, d
     cv = _cv(_pack(client, app_id))
     assert cv["language"] == "es"
     assert "Experiencia" in [b["text"] for b in cv["blocks"]]
+
+
+def test_cv_lists_every_confirmed_role_newest_first():
+    """The writer picks which roles get bullets; the work history itself stays complete."""
+    from app.models import ProfileFact
+    from app.services.documents import CvDraft, RoleSection, Sentence, build_cv_blocks
+
+    old = ProfileFact(
+        id=uuid.uuid4(),
+        fact_type="role",
+        title="Café Assistant",
+        start_date="2018",
+        end_date="2020",
+    )
+    mid = ProfileFact(
+        id=uuid.uuid4(),
+        fact_type="role",
+        title="Warehouse Operative",
+        start_date="2020-06",
+        end_date="2021-02",
+    )
+    now = ProfileFact(
+        id=uuid.uuid4(),
+        fact_type="role",
+        title="Warehouse Team Lead",
+        start_date="2021-03",
+        end_date=None,
+    )
+    draft = CvDraft(
+        roles=[
+            RoleSection(
+                role_id=str(old.id),
+                bullets=[Sentence(text="Served customers.", fact_ids=[str(old.id)])],
+            )
+        ]
+    )
+    blocks = build_cv_blocks(draft, [old, now, mid], None, "en")
+    roles = [b["text"].split(" · ")[0] for b in blocks if b["kind"] == "role"]
+    assert roles == ["Warehouse Team Lead", "Warehouse Operative", "Café Assistant"]
+    bullets = [b["text"] for b in blocks if b["kind"] == "bullet"]
+    assert bullets == ["Served customers."]
+    assert blocks[-1]["kind"] == "bullet"

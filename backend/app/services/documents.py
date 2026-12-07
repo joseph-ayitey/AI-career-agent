@@ -201,17 +201,25 @@ def build_cv_blocks(
         ids = [i for s in draft.summary for i in s.fact_ids]
         blocks.append(block("paragraph", text, checked=True, fact_ids=ids))
 
-    roles = [(by_id.get(r.role_id), r) for r in draft.roles]
-    roles = [(f, r) for f, r in roles if f is not None and f.fact_type == "role"]
+    # Every confirmed role is listed, newest first, so the work history has no unexplained
+    # gaps. The writer only adds bullets, to the roles it chose as relevant.
+    sections: dict[str, list] = {}
+    for r in draft.roles:
+        sections.setdefault(r.role_id, []).extend(r.bullets)
+    roles = sorted(
+        (f for f in facts if f.fact_type == "role"),
+        key=lambda f: (f.end_date is None, f.end_date or f.start_date or "", f.start_date or ""),
+        reverse=True,
+    )
     if roles:
         blocks.append(block("heading", labels["experience"], checked=False, source="label"))
-        for f, section in roles:
+        for f in roles:
             blocks.append(
                 block(
                     "role", _fact_line(f, lang), checked=True, source="fact", fact_ids=[str(f.id)]
                 )
             )
-            for b in section.bullets:
+            for b in sections.get(str(f.id), []):
                 if b.text.strip():
                     blocks.append(block("bullet", b.text, checked=True, fact_ids=b.fact_ids))
 

@@ -79,7 +79,9 @@ def change_status(
     job raises DuplicateApplication unless the candidate confirmed (force)."""
     if to_status.value == app_row.status:
         return app_row
-    if to_status == ApplicationStatus.APPLIED and not force:
+    # Moving straight to e.g. "interview" also means the candidate applied.
+    first_submission = to_status in SUBMITTED and app_row.applied_at is None
+    if first_submission and not force:
         other = find_duplicate(db, app_row)
         if other is not None:
             raise DuplicateApplication(other, db.get(Job, other.job_id))
@@ -91,7 +93,7 @@ def change_status(
             source=source,
         )
     )
-    if to_status == ApplicationStatus.APPLIED and app_row.applied_at is None:
+    if first_submission:
         app_row.applied_at = datetime.now(UTC)
     app_row.status = to_status.value
     audit.record(

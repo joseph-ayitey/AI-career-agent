@@ -51,8 +51,59 @@ LANG_ALIASES = {
 }
 
 
+# Demo mode matches by shared words, so a Spanish or Catalan job would never meet an
+# English profile. This small vocabulary maps common job words to English so the demo
+# behaves sensibly across languages. The real model needs no such list.
+_TRANSLATE = {
+    "pedidos": "orders",
+    "comandes": "orders",
+    "preparacion": "picking",
+    "preparacio": "picking",
+    "carretillero": "forklift",
+    "carretilla": "forklift",
+    "carretoner": "forklift",
+    "carnet": "licence",
+    "almacen": "warehouse",
+    "magatzem": "warehouse",
+    "mozo": "warehouse",
+    "mosso": "warehouse",
+    "equipo": "team",
+    "equip": "team",
+    "liderar": "lead",
+    "lider": "lead",
+    "encargado": "lead",
+    "encarregat": "lead",
+    "atencion": "customer",
+    "atencio": "customer",
+    "cliente": "customer",
+    "clients": "customer",
+    "clientes": "customer",
+    "caja": "till",
+    "caixa": "till",
+    "cafeteria": "cafe",
+    "camarero": "cafe",
+    "cambrer": "cafe",
+    "manipulador": "food",
+    "alimentos": "food",
+    "aliments": "food",
+    "inventario": "stock",
+    "inventari": "stock",
+    "existencias": "stock",
+    "voluntariado": "volunteer",
+    "voluntariat": "volunteer",
+    "voluntarios": "volunteer",
+    "formacion": "training",
+    "formacio": "training",
+    "turno": "shift",
+    "torn": "shift",
+    "desarrollador": "developer",
+    "desenvolupador": "developer",
+}
+
+
 def _content(text: str) -> set[str]:
-    return {t for t in tokens(text) if t not in GENERIC}
+    words = {t for t in tokens(text) if t not in GENERIC}
+    return words | {_TRANSLATE[w] for w in words if w in _TRANSLATE}
 
 
 def _fact_text(f: dict) -> str:
