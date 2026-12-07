@@ -1,6 +1,6 @@
 """File storage behind one small interface.
 
-S3Storage talks to MinIO locally and S3 (EU region) in production.
+S3Storage talks to SeaweedFS locally and S3 (EU region) in production.
 MemoryStorage is used in tests.
 """
 
@@ -30,6 +30,7 @@ class S3Storage:
     def __init__(self) -> None:
         s = get_settings()
         self.bucket = s.s3_bucket
+        self.sse = s.s3_server_side_encryption or None
         self.client = boto3.client(
             "s3",
             endpoint_url=s.s3_endpoint_url,
@@ -49,12 +50,9 @@ class S3Storage:
             )
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
+        extra = {"ServerSideEncryption": self.sse} if self.sse else {}
         self.client.put_object(
-            Bucket=self.bucket,
-            Key=key,
-            Body=data,
-            ContentType=content_type,
-            ServerSideEncryption="AES256",
+            Bucket=self.bucket, Key=key, Body=data, ContentType=content_type, **extra
         )
 
     def get(self, key: str) -> bytes:

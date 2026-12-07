@@ -12,7 +12,7 @@ shared doc "AI Career Agent: MVP Specification".
 | Milestone | State |
 | --- | --- |
 | 1. Foundations: auth, consent, account deletion, audit log, storage, LLM wrapper | Done |
-| 2. Verified profile (F1) | In progress: backend done, screens next |
+| 2. Verified profile (F1) | In progress: backend and screens done; 20 sample CVs and timing test next |
 | 3. Discovery and matching (F2, F3) | |
 | 4. Documents (F4, F5) | |
 | 5. Tracker (F6) | |

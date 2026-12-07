@@ -23,7 +23,7 @@ export default function SignupPage() {
         language: String(form.get("language")),
         accept_terms: form.get("accept_terms") === "on",
       });
-      router.push("/account");
+      router.push("/profile/cv");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     } finally {

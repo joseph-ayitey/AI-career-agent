@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
+import { NavLinks } from "@/components/nav-links";
 import "./globals.css";
 
 const raleway = Raleway({
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="brand">
             AI Career Agent
           </Link>
+          <NavLinks />
         </header>
         <main className="container">{children}</main>
       </body>

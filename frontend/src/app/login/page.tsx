@@ -18,7 +18,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await api.login({ email: String(form.get("email")), password: String(form.get("password")) });
-      router.push("/account");
+      router.push("/profile");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     } finally {
