@@ -4,20 +4,32 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { api, ApiError, CV_ERRORS, type CvUpload } from "@/lib/api";
+import { api, ApiError, cvErrorCode, type CvUpload } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages";
 
 const MAX_MB = 5;
 const POLL_MS = 2000;
 
 type Stage = "loading" | "needs-consent" | "ready" | "uploading" | "reading";
 
+/** What to show for each upload refusal from the API. */
+const UPLOAD_ERRORS: Record<number, MessageKey> = {
+  403: "cv.needsConsent",
+  409: "cv.busy",
+  413: "cv.tooLarge",
+  415: "cv.wrongType",
+};
+
 export default function UploadCvPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const fileInput = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage>("loading");
   const [pendingFacts, setPendingFacts] = useState(0);
   const [upload, setUpload] = useState<CvUpload | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Message key (plus values) rather than text, so it follows a language switch.
+  const [error, setError] = useState<MessageKey | null>(null);
 
   // Load consent and current profile state.
   useEffect(() => {
@@ -32,14 +44,14 @@ export default function UploadCvPage() {
           setUpload(latest);
           setStage("reading");
         } else {
-          if (latest?.status === "failed") setError(CV_ERRORS[latest.error ?? "error"] ?? CV_ERRORS.error);
+          if (latest?.status === "failed") setError(`cvError.${cvErrorCode(latest.error)}`);
           setStage(granted ? "ready" : "needs-consent");
         }
       })
       .catch((err) => {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 401) router.replace("/login");
-        else setError("Could not load your profile.");
+        else setError("cv.loadError");
       });
     return () => {
       cancelled = true;
@@ -57,7 +69,7 @@ export default function UploadCvPage() {
           router.push("/profile");
         } else if (current.status === "failed") {
           clearInterval(timer);
-          setError(CV_ERRORS[current.error ?? "error"] ?? CV_ERRORS.error);
+          setError(`cvError.${cvErrorCode(current.error)}`);
           setStage("ready");
         }
       } catch {
@@ -72,8 +84,8 @@ export default function UploadCvPage() {
     try {
       await api.setConsent("cv_processing", true);
       setStage("ready");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save your choice.");
+    } catch {
+      setError("account.saveError");
     }
   }
 
@@ -82,7 +94,7 @@ export default function UploadCvPage() {
     const file = fileInput.current?.files?.[0];
     if (!file) return;
     if (file.size > MAX_MB * 1024 * 1024) {
-      setError(`The file is larger than ${MAX_MB} MB.`);
+      setError("cv.tooLarge");
       return;
     }
     setError(null);
@@ -92,41 +104,38 @@ export default function UploadCvPage() {
       setUpload(created);
       setStage("reading");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Upload failed. Please try again.");
+      setError((err instanceof ApiError && UPLOAD_ERRORS[err.status]) || "common.error");
       setStage("ready");
     }
   }
 
-  if (stage === "loading") return <p className="muted">{error ?? "Loading..."}</p>;
+  const errorText = error && t(error, { mb: MAX_MB });
+
+  if (stage === "loading") return <p className="muted">{errorText ?? t("common.loading")}</p>;
 
   return (
     <>
-      <h1>Upload your CV</h1>
-      <p className="muted">
-        The agent reads your CV and turns it into a list of facts: your roles, education, skills and
-        languages. You then check each fact. Nothing is used until you have confirmed it.
-      </p>
+      <h1>{t("cv.title")}</h1>
+      <p className="muted">{t("cv.intro")}</p>
 
       {stage === "needs-consent" && (
         <div className="panel">
-          <h2>First, your permission</h2>
-          <p>
-            To read your CV, the agent sends its text to an AI service (Anthropic&apos;s Claude). You
-            can withdraw this permission at any time on your{" "}
-            <Link href="/account">account page</Link>.
-          </p>
-          <p className="muted">
-            We never store work authorisation, immigration status or nationality, even if your CV
-            mentions them.
-          </p>
-          <button onClick={() => void giveConsent()}>Allow the agent to read my CV</button>
+          <h2>{t("cv.consentTitle")}</h2>
+          <p>{t("cv.consentText")}</p>
+          <p className="muted">{t("cv.consentNote")}</p>
+          <div className="actions">
+            <button onClick={() => void giveConsent()}>{t("cv.consentButton")}</button>
+            <Link className="button ghost-link" href="/account">
+              {t("nav.account")}
+            </Link>
+          </div>
         </div>
       )}
 
       {(stage === "ready" || stage === "uploading") && (
         <form onSubmit={onSubmit}>
           <label>
-            Your CV (PDF or Word, up to {MAX_MB} MB)
+            {t("cv.fileLabel", { mb: MAX_MB })}
             <input
               ref={fileInput}
               type="file"
@@ -136,18 +145,15 @@ export default function UploadCvPage() {
             />
           </label>
           {pendingFacts > 0 && (
-            <p className="notice">
-              You have {pendingFacts} facts still waiting for review. A new CV replaces them. Facts
-              you have already confirmed are kept.
-            </p>
+            <p className="notice">{t("cv.pendingWarning", { count: pendingFacts })}</p>
           )}
-          {error && (
+          {errorText && (
             <p className="error" role="alert">
-              {error}
+              {errorText}
             </p>
           )}
           <button type="submit" disabled={stage === "uploading"}>
-            {stage === "uploading" ? "Uploading..." : "Upload and read my CV"}
+            {stage === "uploading" ? t("cv.uploading") : t("cv.submit")}
           </button>
         </form>
       )}
@@ -155,17 +161,14 @@ export default function UploadCvPage() {
       {stage === "reading" && (
         <div className="panel" role="status" aria-live="polite">
           <div className="spinner" aria-hidden="true" />
-          <h2>Reading your CV</h2>
-          <p className="muted">
-            This usually takes under a minute. You can stay on this page; we&apos;ll take you to your
-            profile when it&apos;s ready.
-          </p>
+          <h2>{t("cv.readingTitle")}</h2>
+          <p className="muted">{t("cv.readingText")}</p>
         </div>
       )}
 
-      {stage === "needs-consent" && error && (
+      {stage === "needs-consent" && errorText && (
         <p className="error" role="alert">
-          {error}
+          {errorText}
         </p>
       )}
     </>

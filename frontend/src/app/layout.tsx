@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
 import { NavLinks } from "@/components/nav-links";
+import { I18nProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const raleway = Raleway({
@@ -19,13 +20,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={raleway.variable}>
       <body>
-        <header className="topbar">
-          <Link href="/" className="brand">
-            AI Career Agent
-          </Link>
-          <NavLinks />
-        </header>
-        <main className="container">{children}</main>
+        <I18nProvider>
+          <header className="topbar">
+            <Link href="/" className="brand">
+              AI Career Agent
+            </Link>
+            <NavLinks />
+          </header>
+          <main className="container">{children}</main>
+        </I18nProvider>
       </body>
     </html>
   );

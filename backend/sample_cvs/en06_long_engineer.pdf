@@ -1,0 +1,151 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 3256 >>
+stream
+BT
+/F1 10 Tf
+56 790 Td
+(Taylor Brennan) Tj
+0 -15 Td
+(Senior Software Engineer | Edinburgh | taylor.b@example.org) Tj
+0 -15 Td
+(SUMMARY) Tj
+0 -15 Td
+(Backend engineer with 12 years building payment and booking systems.) Tj
+0 -15 Td
+(EXPERIENCE) Tj
+0 -15 Td
+(Senior Software Engineer, Fernhill Payments, Jan 2020 - Present) Tj
+0 -15 Td
+(- Led the move of the settlement service to event-driven processing.) Tj
+0 -15 Td
+(- Reduced nightly batch time from 5 hours to 40 minutes.) Tj
+0 -15 Td
+(- Mentored 6 engineers; ran the backend interview loop.) Tj
+0 -15 Td
+(Software Engineer, Tidewater Travel Tech, Mar 2016 - Dec 2019) Tj
+0 -15 Td
+(- Built the seat inventory API handling 2,000 requests per second at peak.) Tj
+0 -15 Td
+(- Introduced contract testing between 9 services.) Tj
+0 -15 Td
+(Software Developer, Glen Systems, 2012 - 2016) Tj
+0 -15 Td
+(- Maintained a Java booking platform for regional bus operators.) Tj
+0 -15 Td
+(Graduate Developer, Glen Systems, 2011 - 2012) Tj
+0 -15 Td
+(EDUCATION) Tj
+0 -15 Td
+(MSc Software Engineering, Heriot-Watt University, 2010 - 2011) Tj
+0 -15 Td
+(BEng Electronic Engineering, University of Strathclyde, 2006 - 2010) Tj
+0 -15 Td
+(CERTIFICATIONS) Tj
+0 -15 Td
+(AWS Certified Solutions Architect - Associate, 2021) Tj
+0 -15 Td
+(Certified Kubernetes Application Developer, 2022) Tj
+0 -15 Td
+(SKILLS) Tj
+0 -15 Td
+(Java, Kotlin, Python, PostgreSQL, Kafka, Kubernetes, AWS, Terraform) Tj
+0 -15 Td
+(System design, incident response, mentoring) Tj
+0 -15 Td
+(LANGUAGES) Tj
+0 -15 Td
+(English \(native\), German \(B1\)) Tj
+0 -15 Td
+(OTHER) Tj
+0 -15 Td
+(Organiser of a monthly meetup for women in tech, 2018 - present \(volunteer\).) Tj
+0 -15 Td
+(- Project note 1: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 2: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 3: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 4: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 5: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 6: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 7: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 8: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 9: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 10: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 11: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 12: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 13: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 14: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 15: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 16: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 17: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 18: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 19: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 20: maintained documentation for internal tooling.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 336 >>
+stream
+BT
+/F1 10 Tf
+56 790 Td
+(- Project note 21: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 22: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 23: maintained documentation for internal tooling.) Tj
+0 -15 Td
+(- Project note 24: maintained documentation for internal tooling.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000003526 00000 n 
+0000003652 00000 n 
+0000004039 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4165
+%%EOF

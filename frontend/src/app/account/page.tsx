@@ -4,25 +4,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { api, ApiError, type Consent, type User } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages";
 
-const OPTIONAL_CONSENTS: { type: Consent["consent_type"]; label: string; help: string }[] = [
-  {
-    type: "cv_processing",
-    label: "Analyse my CV",
-    help: "Lets the agent read your CV to build your profile. You review every fact before it is used.",
-  },
-  {
-    type: "gmail_access",
-    label: "Read my recruitment emails",
-    help: "Read-only access to emails from companies you applied to. The agent never sends email.",
-  },
+const OPTIONAL_CONSENTS: { type: Consent["consent_type"]; label: MessageKey; help: MessageKey }[] = [
+  { type: "cv_processing", label: "account.cvLabel", help: "account.cvHelp" },
+  { type: "gmail_access", label: "account.gmailLabel", help: "account.gmailHelp" },
 ];
 
 export default function AccountPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [user, setUser] = useState<User | null>(null);
   const [consents, setConsents] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -36,7 +32,7 @@ export default function AccountPage() {
       .catch((err) => {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 401) router.replace("/login");
-        else setError("Could not load your account.");
+        else setLoadFailed(true);
       });
     return () => {
       cancelled = true;
@@ -48,8 +44,8 @@ export default function AccountPage() {
     try {
       await api.setConsent(type, granted);
       setConsents((prev) => ({ ...prev, [type]: granted }));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save your choice.");
+    } catch {
+      setError(t("account.saveError"));
     }
   }
 
@@ -73,7 +69,7 @@ export default function AccountPage() {
       await api.deleteAccount(password);
       router.replace("/");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not delete your account.");
+      setError(err instanceof ApiError && err.status === 401 ? t("account.wrongPassword") : t("common.error"));
     } finally {
       setDeleting(false);
     }
@@ -84,16 +80,16 @@ export default function AccountPage() {
     router.replace("/login");
   }
 
-  if (!user) return <p className="muted">{error ?? "Loading..."}</p>;
+  if (!user) return <p className="muted">{loadFailed ? t("account.loadError") : t("common.loading")}</p>;
 
   return (
     <>
-      <h1>Your account</h1>
-      <p className="muted">Signed in as {user.email}</p>
+      <h1>{t("account.title")}</h1>
+      <p className="muted">{t("account.signedInAs", { email: user.email })}</p>
 
       <section>
-        <h2>Permissions</h2>
-        <p className="muted">You can change these at any time.</p>
+        <h2>{t("account.permissions")}</h2>
+        <p className="muted">{t("account.permissionsHint")}</p>
         {OPTIONAL_CONSENTS.map((c) => (
           <label key={c.type} className="inline">
             <input
@@ -102,43 +98,45 @@ export default function AccountPage() {
               onChange={(e) => void toggle(c.type, e.target.checked)}
             />
             <span>
-              <strong>{c.label}</strong>
+              <strong>{t(c.label)}</strong>
               <br />
-              <span className="muted">{c.help}</span>
+              <span className="muted">{t(c.help)}</span>
             </span>
           </label>
         ))}
       </section>
 
       <section>
-        <h2>Your data</h2>
+        <h2>{t("account.data")}</h2>
         <div className="actions">
           <button className="secondary" onClick={() => void downloadExport()}>
-            Download my data
+            {t("account.download")}
           </button>
           <button className="secondary" onClick={() => void logout()}>
-            Sign out
+            {t("account.signOut")}
           </button>
         </div>
       </section>
 
       <section>
-        <h2>Delete account</h2>
-        <p className="muted">
-          This permanently deletes your account, your files and your history. It cannot be undone.
-        </p>
+        <h2>{t("account.delete")}</h2>
+        <p className="muted">{t("account.deleteHelp")}</p>
         <form onSubmit={onDelete}>
           <label>
-            Confirm with your password
+            {t("account.deleteConfirm")}
             <input type="password" name="password" autoComplete="current-password" required />
           </label>
           <button type="submit" className="danger" disabled={deleting}>
-            {deleting ? "Deleting..." : "Delete my account"}
+            {deleting ? t("account.deleting") : t("account.deleteButton")}
           </button>
         </form>
       </section>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </>
   );
 }

@@ -6,9 +6,14 @@ from app.config import get_settings
 from app.db import get_db
 from app.deps import get_current_user
 from app.models import Consent, ConsentType, User
-from app.schemas import ConsentIn, ConsentOut, DeleteAccountIn
+from app.schemas import ConsentIn, ConsentOut, DeleteAccountIn, LanguageIn, UserOut
 from app.security import verify_password
-from app.services.account import delete_account, export_user_data, latest_consents
+from app.services.account import (
+    delete_account,
+    export_user_data,
+    latest_consents,
+    remove_cv_files,
+)
 from app.storage import Storage, get_storage
 
 router = APIRouter(prefix="/account", tags=["account"])
@@ -29,7 +34,10 @@ def list_consents(user: User = Depends(get_current_user), db: Session = Depends(
 
 @router.post("/consents", response_model=ConsentOut, status_code=status.HTTP_201_CREATED)
 def set_consent(
-    body: ConsentIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    body: ConsentIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    storage: Storage = Depends(get_storage),
 ):
     if body.consent_type == ConsentType.TERMS and not body.granted:
         raise HTTPException(
@@ -43,6 +51,10 @@ def set_consent(
         policy_version=get_settings().terms_version,
     )
     db.add(row)
+    if body.consent_type == ConsentType.CV_PROCESSING and not body.granted:
+        # Least data: without consent we have no reason to keep the CV file itself.
+        # Facts stay: they are the candidate's own profile, which they can edit or delete.
+        remove_cv_files(db, user, storage)
     audit.record(
         db,
         "consent.granted" if body.granted else "consent.withdrawn",
@@ -83,3 +95,16 @@ def delete_my_account(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Password is incorrect")
     delete_account(db, user, storage)
     response.delete_cookie(get_settings().session_cookie_name, path="/")
+
+
+@router.put("/language", response_model=UserOut)
+def set_language(
+    body: LanguageIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> UserOut:
+    """The language of the interface (and, later, of generated documents by default)."""
+    user.language = body.language
+    audit.record(
+        db, "account.language_changed", user_id=user.id, details={"language": body.language}
+    )
+    db.commit()
+    return UserOut(id=user.id, email=user.email, language=user.language, created_at=user.created_at)

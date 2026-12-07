@@ -7,23 +7,34 @@ import { useEffect, useState } from "react";
 import { FactCard } from "@/components/fact-card";
 import { FactForm } from "@/components/fact-form";
 import { api, ApiError, type Fact, type FactFields, type FactType } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages";
 
 /** Sections in reading order. "achievement" here means achievements not tied to a role. */
-const SECTIONS: { type: FactType; heading: string; addLabel: string; bulk?: boolean }[] = [
-  { type: "role", heading: "Work experience", addLabel: "Add a role" },
-  { type: "education", heading: "Education", addLabel: "Add education" },
-  { type: "certification", heading: "Certificates", addLabel: "Add a certificate" },
-  { type: "skill", heading: "Skills", addLabel: "Add a skill", bulk: true },
-  { type: "language", heading: "Languages", addLabel: "Add a language", bulk: true },
-  { type: "achievement", heading: "Other achievements", addLabel: "Add an achievement" },
+const SECTIONS: { type: FactType; bulk?: boolean }[] = [
+  { type: "role" },
+  { type: "education" },
+  { type: "certification" },
+  { type: "skill", bulk: true },
+  { type: "language", bulk: true },
+  { type: "achievement" },
 ];
+
+/** Translate an API refusal; the protected-status rule has its own explanation. */
+function saveErrorKey(err: unknown): MessageKey {
+  if (err instanceof ApiError && err.status === 422) {
+    return /authori[sz]ation|immigration|nationality/i.test(err.message) ? "profile.protected" : "common.invalid";
+  }
+  return "profile.saveError";
+}
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [facts, setFacts] = useState<Fact[] | null>(null);
   const [onlyPending, setOnlyPending] = useState(false);
   const [adding, setAdding] = useState<{ type: FactType; parentId?: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,14 +44,14 @@ export default function ProfilePage() {
       .catch((err) => {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 401) router.replace("/login");
-        else setError("Could not load your profile.");
+        else setError("profile.loadError");
       });
     return () => {
       cancelled = true;
     };
   }, [router]);
 
-  if (facts === null) return <p className="muted">{error ?? "Loading..."}</p>;
+  if (facts === null) return <p className="muted">{error ? t(error) : t("common.loading")}</p>;
 
   const replace = (updated: Fact) => setFacts((all) => all!.map((f) => (f.id === updated.id ? updated : f)));
 
@@ -49,8 +60,9 @@ export default function ProfilePage() {
     try {
       await action();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save your change.");
-      throw err;
+      const key = saveErrorKey(err);
+      setError(key);
+      throw new Error(t(key)); // forms show this message next to their fields
     }
   }
 
@@ -90,22 +102,22 @@ export default function ProfilePage() {
   if (total === 0) {
     return (
       <>
-        <h1>Your profile</h1>
+        <h1>{t("profile.title")}</h1>
         <div className="panel">
-          <p>Your profile is empty. Upload your CV and the agent will list your experience for you to check.</p>
+          <p>{t("profile.empty")}</p>
           <div className="actions">
             <Link className="button" href="/profile/cv">
-              Upload my CV
+              {t("profile.uploadCta")}
             </Link>
             <button className="ghost" onClick={() => setAdding({ type: "role" })}>
-              Or add facts by hand
+              {t("profile.addByHand")}
             </button>
           </div>
         </div>
         {adding && (
           <FactForm
             factType={adding.type}
-            submitLabel="Add"
+            submitLabel={t("common.add")}
             onSubmit={(fields) => onAdd(adding.type, undefined, fields)}
             onCancel={() => setAdding(null)}
           />
@@ -116,31 +128,28 @@ export default function ProfilePage() {
 
   return (
     <div className="wide">
-      <h1>Your profile</h1>
-      <p className="muted">
-        Check each fact the agent found in your CV. Only confirmed facts are ever used in your applications.
-        Fix anything that is wrong, and remove anything you don&apos;t want to share.
-      </p>
+      <h1>{t("profile.title")}</h1>
+      <p className="muted">{t("profile.intro")}</p>
 
       <div className="progress-panel" role="status" aria-live="polite">
         <div className="progress-text">
-          <strong>
-            {confirmed} of {total} confirmed
-          </strong>
-          <span className="muted">{pendingCount === 0 ? "All done, thank you." : `${pendingCount} left to check`}</span>
+          <strong>{t("profile.progress", { done: confirmed, total })}</strong>
+          <span className="muted">
+            {pendingCount === 0 ? t("profile.allDone") : t("profile.left", { count: pendingCount })}
+          </span>
         </div>
         <div className="progress" aria-hidden="true">
           <div className="progress-bar" style={{ width: `${percent}%` }} />
         </div>
         <label className="inline">
           <input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} />
-          <span>Show only facts left to check</span>
+          <span>{t("profile.onlyPending")}</span>
         </label>
       </div>
 
       {error && (
         <p className="error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -153,15 +162,15 @@ export default function ProfilePage() {
         return (
           <section key={section.type} aria-labelledby={`h-${section.type}`}>
             <div className="section-head">
-              <h2 id={`h-${section.type}`}>{section.heading}</h2>
+              <h2 id={`h-${section.type}`}>{t(`section.${section.type}`)}</h2>
               {section.bulk && pendingHere > 1 && (
                 <button className="ghost" onClick={() => void confirmAll(section.type)}>
-                  Confirm all {pendingHere}
+                  {t("profile.confirmAll", { count: pendingHere })}
                 </button>
               )}
             </div>
-            {items.length === 0 && <p className="muted">Nothing here yet.</p>}
-            {items.length > 0 && shown.length === 0 && <p className="muted">All confirmed.</p>}
+            {items.length === 0 && <p className="muted">{t("profile.nothingYet")}</p>}
+            {items.length > 0 && shown.length === 0 && <p className="muted">{t("profile.allConfirmed")}</p>}
             <ul className={`facts ${section.bulk ? "compact-list" : ""}`}>
               {shown.map((fact) => {
                 const children = facts.filter((c) => c.parent_id === fact.id && visible(c));
@@ -179,7 +188,7 @@ export default function ProfilePage() {
                         {adding?.parentId === fact.id ? (
                           <FactForm
                             factType="achievement"
-                            submitLabel="Add"
+                            submitLabel={t("common.add")}
                             onSubmit={(fields) => onAdd("achievement", fact.id, fields)}
                             onCancel={() => setAdding(null)}
                           />
@@ -188,7 +197,7 @@ export default function ProfilePage() {
                             className="link-button"
                             onClick={() => setAdding({ type: "achievement", parentId: fact.id })}
                           >
-                            + Add an achievement in this role
+                            {t("profile.addInRole")}
                           </button>
                         )}
                       </div>
@@ -200,13 +209,13 @@ export default function ProfilePage() {
             {adding?.type === section.type && !adding.parentId ? (
               <FactForm
                 factType={section.type}
-                submitLabel="Add"
+                submitLabel={t("common.add")}
                 onSubmit={(fields) => onAdd(section.type, undefined, fields)}
                 onCancel={() => setAdding(null)}
               />
             ) : (
               <button className="link-button" onClick={() => setAdding({ type: section.type })}>
-                + {section.addLabel}
+                {t(`add.${section.type}`)}
               </button>
             )}
           </section>
@@ -215,11 +224,9 @@ export default function ProfilePage() {
 
       {pendingCount === 0 && (
         <div className="panel">
-          <p>
-            Your profile is ready. Next, tell the agent what kind of job you are looking for.
-          </p>
+          <p>{t("profile.readyText")}</p>
           <Link className="button" href="/profile/preferences">
-            Set my job preferences
+            {t("profile.readyCta")}
           </Link>
         </div>
       )}

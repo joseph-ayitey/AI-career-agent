@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 602 >>
+stream
+BT
+/F1 10 Tf
+56 790 Td
+(Rubén Castaño Gil) Tj
+0 -15 Td
+(Málaga) Tj
+0 -15 Td
+(Técnico de sistemas, Costa Datacenter, 2019 - actualidad) Tj
+0 -15 Td
+(Administración de 300 servidores Linux; automatización con Ansible.) Tj
+0 -15 Td
+(Técnico de soporte, InfoSur Servicios, 2016 - 2019) Tj
+0 -15 Td
+(Formación: CFGS Administración de Sistemas Informáticos en Red, 2016) Tj
+0 -15 Td
+(Certificaciones: CompTIA Linux+ \(2020\), Red Hat Certified System Administrator \(2022\)) Tj
+0 -15 Td
+(Competencias: Linux, Ansible, Bash, VMware, redes TCP/IP) Tj
+0 -15 Td
+(Idiomas: español \(nativo\), inglés \(B2\)) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000865 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+991
+%%EOF

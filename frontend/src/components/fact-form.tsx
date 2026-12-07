@@ -3,18 +3,40 @@
 import { useState } from "react";
 
 import type { Fact, FactFields, FactType } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages";
 
-/** Which fields each kind of fact has, and what to call them. */
+/** Which fields each kind of fact has (labels are message keys). */
 export const FIELDS: Record<
   FactType,
-  { title: string; organisation?: string; dates?: "range" | "single"; level?: string; description?: string }
+  {
+    title: MessageKey;
+    organisation?: MessageKey;
+    dates?: "range" | "single";
+    level?: MessageKey;
+    description?: MessageKey;
+  }
 > = {
-  role: { title: "Job title", organisation: "Employer", dates: "range", description: "Responsibilities" },
-  education: { title: "Qualification", organisation: "School or university", dates: "range", description: "Details" },
-  certification: { title: "Certificate", organisation: "Issued by", dates: "single" },
-  skill: { title: "Skill" },
-  language: { title: "Language", level: "Level (e.g. native, C1, fluent)" },
-  achievement: { title: "Achievement" },
+  role: {
+    title: "field.role.title",
+    organisation: "field.role.organisation",
+    dates: "range",
+    description: "field.role.description",
+  },
+  education: {
+    title: "field.education.title",
+    organisation: "field.education.organisation",
+    dates: "range",
+    description: "field.education.description",
+  },
+  certification: {
+    title: "field.certification.title",
+    organisation: "field.certification.organisation",
+    dates: "single",
+  },
+  skill: { title: "field.skill.title" },
+  language: { title: "field.language.title", level: "field.language.level" },
+  achievement: { title: "field.achievement.title" },
 };
 
 const DATE_PATTERN = "\\d{4}(-(0[1-9]|1[0-2]))?";
@@ -28,6 +50,7 @@ type Props = {
 };
 
 export function FactForm({ factType, initial, submitLabel, onSubmit, onCancel }: Props) {
+  const { t } = useI18n();
   const spec = FIELDS[factType];
   const [isCurrent, setIsCurrent] = useState(initial?.is_current ?? false);
   const [busy, setBusy] = useState(false);
@@ -56,7 +79,7 @@ export function FactForm({ factType, initial, submitLabel, onSubmit, onCancel }:
     try {
       await onSubmit(fields);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save.");
+      setError(err instanceof Error ? err.message : t("common.error"));
       setBusy(false);
     }
   }
@@ -64,42 +87,42 @@ export function FactForm({ factType, initial, submitLabel, onSubmit, onCancel }:
   return (
     <form className="fact-form" onSubmit={handle}>
       <label>
-        {spec.title}
+        {t(spec.title)}
         <input name="title" defaultValue={initial?.title ?? ""} required maxLength={500} autoFocus />
       </label>
       {spec.organisation && (
         <label>
-          {spec.organisation}
+          {t(spec.organisation)}
           <input name="organisation" defaultValue={initial?.organisation ?? ""} maxLength={300} />
         </label>
       )}
       {spec.level && (
         <label>
-          {spec.level}
+          {t(spec.level)}
           <input name="level" defaultValue={initial?.level ?? ""} maxLength={50} />
         </label>
       )}
       {spec.dates && (
         <div className="row">
           <label>
-            {spec.dates === "range" ? "From" : "Date"}
+            {spec.dates === "range" ? t("field.from") : t("field.date")}
             <input
               name="start_date"
               defaultValue={initial?.start_date ?? ""}
               placeholder="2021-03 or 2021"
               pattern={DATE_PATTERN}
-              title="Year, or year and month: 2021 or 2021-03"
+              title={t("field.dateHint")}
             />
           </label>
           {spec.dates === "range" && !isCurrent && (
             <label>
-              To
+              {t("field.to")}
               <input
                 name="end_date"
                 defaultValue={initial?.end_date ?? ""}
                 placeholder="2023-06 or 2023"
                 pattern={DATE_PATTERN}
-                title="Year, or year and month: 2023 or 2023-06"
+                title={t("field.dateHint")}
               />
             </label>
           )}
@@ -108,12 +131,12 @@ export function FactForm({ factType, initial, submitLabel, onSubmit, onCancel }:
       {spec.dates === "range" && (
         <label className="inline">
           <input type="checkbox" checked={isCurrent} onChange={(e) => setIsCurrent(e.target.checked)} />
-          <span>{factType === "role" ? "I work here now" : "I study here now"}</span>
+          <span>{factType === "role" ? t("field.currentRole") : t("field.currentStudy")}</span>
         </label>
       )}
       {spec.description && (
         <label>
-          {spec.description}
+          {t(spec.description)}
           <textarea name="description" defaultValue={initial?.description ?? ""} rows={3} maxLength={5000} />
         </label>
       )}
@@ -124,10 +147,10 @@ export function FactForm({ factType, initial, submitLabel, onSubmit, onCancel }:
       )}
       <div className="actions">
         <button type="submit" disabled={busy}>
-          {busy ? "Saving..." : submitLabel}
+          {busy ? t("common.saving") : submitLabel}
         </button>
         <button type="button" className="ghost" onClick={onCancel} disabled={busy}>
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
     </form>

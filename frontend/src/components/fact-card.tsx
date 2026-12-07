@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { FactForm } from "@/components/fact-form";
 import type { Fact, FactFields } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages";
 
 /** "2021-03" -> "03/2021"; "2021" stays "2021" (European order). */
 export function formatDate(value: string | null): string | null {
@@ -12,12 +14,14 @@ export function formatDate(value: string | null): string | null {
   return month ? `${month}/${year}` : year;
 }
 
-function dateRange(fact: Fact): string | null {
+type T = (key: MessageKey, vars?: Record<string, string | number>) => string;
+
+function dateRange(fact: Fact, t: T): string | null {
   const start = formatDate(fact.start_date);
-  const end = fact.is_current ? "present" : formatDate(fact.end_date);
+  const end = fact.is_current ? t("fact.present") : formatDate(fact.end_date);
   if (fact.fact_type === "certification") return start;
-  if (start && end) return `${start} to ${end}`;
-  return start ?? (end ? `until ${end}` : null);
+  if (start && end) return t("fact.range", { start, end });
+  return start ?? (end ? t("fact.until", { date: end }) : null);
 }
 
 type Props = {
@@ -30,6 +34,7 @@ type Props = {
 };
 
 export function FactCard({ fact, onVerify, onSave, onDelete, compact, children }: Props) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -45,11 +50,11 @@ export function FactCard({ fact, onVerify, onSave, onDelete, compact, children }
   }
 
   function confirmDelete() {
-    const extra = fact.fact_type === "role" ? " Achievements listed under it are removed too." : "";
-    if (window.confirm(`Remove "${fact.title}" from your profile?${extra}`)) void run(() => onDelete(fact));
+    const extra = fact.fact_type === "role" ? t("fact.removeRoleExtra") : "";
+    if (window.confirm(t("fact.removeConfirm", { title: fact.title }) + extra)) void run(() => onDelete(fact));
   }
 
-  const meta = [fact.organisation, fact.level, dateRange(fact)].filter(Boolean).join(" · ");
+  const meta = [fact.organisation, fact.level, dateRange(fact, t)].filter(Boolean).join(" · ");
 
   return (
     <li className={`fact ${fact.verified ? "verified" : "pending"} ${compact ? "compact" : ""}`}>
@@ -57,7 +62,7 @@ export function FactCard({ fact, onVerify, onSave, onDelete, compact, children }
         <FactForm
           factType={fact.fact_type}
           initial={fact}
-          submitLabel="Save and confirm"
+          submitLabel={t("fact.saveConfirm")}
           onSubmit={async (fields) => {
             await onSave(fact, fields);
             setEditing(false);
@@ -68,7 +73,7 @@ export function FactCard({ fact, onVerify, onSave, onDelete, compact, children }
         <div className="fact-body">
           <div className="fact-text">
             <span className={`badge ${fact.verified ? "ok" : "todo"}`}>
-              {fact.verified ? "Confirmed" : "To check"}
+              {fact.verified ? t("fact.confirmed") : t("fact.toCheck")}
             </span>
             <strong className="fact-title">{fact.title}</strong>
             {meta && <span className="muted fact-meta">{meta}</span>}
@@ -77,18 +82,18 @@ export function FactCard({ fact, onVerify, onSave, onDelete, compact, children }
           <div className="fact-actions">
             {fact.verified ? (
               <button className="ghost" disabled={busy} onClick={() => void run(() => onVerify(fact, false))}>
-                Undo
+                {t("fact.undo")}
               </button>
             ) : (
               <button disabled={busy} onClick={() => void run(() => onVerify(fact, true))}>
-                Confirm
+                {t("fact.confirm")}
               </button>
             )}
             <button className="ghost" disabled={busy} onClick={() => setEditing(true)}>
-              Edit
+              {t("fact.edit")}
             </button>
             <button className="ghost danger-text" disabled={busy} onClick={confirmDelete}>
-              Remove
+              {t("fact.remove")}
             </button>
           </div>
         </div>

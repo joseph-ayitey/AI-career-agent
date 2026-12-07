@@ -12,7 +12,7 @@ shared doc "AI Career Agent: MVP Specification".
 | Milestone | State |
 | --- | --- |
 | 1. Foundations: auth, consent, account deletion, audit log, storage, LLM wrapper | Done |
-| 2. Verified profile (F1) | In progress: backend and screens done; 20 sample CVs and timing test next |
+| 2. Verified profile (F1) | Built; waiting for the real-model CV check and a timed tester review |
 | 3. Discovery and matching (F2, F3) | |
 | 4. Documents (F4, F5) | |
 | 5. Tracker (F6) | |
@@ -100,6 +100,31 @@ These come from the MVP spec and are not optional:
 5. **Least data.** Never log CV text, email bodies or other personal content. Audit `details`
    hold ids and short labels only.
 6. **Every LLM call goes through `app.llm.LLMClient`**, with a prompt id and version.
+
+## Testing CV extraction (milestone 2)
+
+`backend/sample_cvs/` holds 20 synthetic CVs (10 English, 10 Spanish; PDF and Word; plain,
+table and long layouts; some mention work permits or nationality on purpose). Every person in
+them is invented. Never add a real CV to the repo. Rebuild them with
+`docker compose run --rm api python scripts/make_sample_cvs.py`.
+
+```bash
+# Check that all 20 files open and give text (free, no API calls)
+docker compose run --rm api python scripts/eval_cv_extraction.py --text-only
+
+# Full check with the real model (needs ANTHROPIC_API_KEY; costs a little)
+docker compose run --rm api python scripts/eval_cv_extraction.py
+```
+
+The full check passes a CV when the model returns valid output, every expected job title and
+language is found, and nothing about work authorisation, nationality or ID numbers is kept. It
+prints the total cost. Milestone 2 also needs a tester to verify a profile in under 15 minutes.
+
+## Languages
+
+The interface is in English, Spanish and Catalan (`frontend/src/lib/messages.ts`). The build
+fails if a translation is missing. The language follows the account once signed in, otherwise
+the browser. The Spanish and Catalan text has not yet been reviewed by native speakers.
 
 ## AI models
 

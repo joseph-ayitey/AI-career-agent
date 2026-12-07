@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 
+import { useI18n } from "@/lib/i18n";
+
 type Props = {
   label: string;
   hint?: string;
@@ -13,6 +15,7 @@ type Props = {
 
 /** A list of short entries: type one, press Enter or comma to add it. */
 export function TagInput({ label, hint, values, onChange, placeholder, max = 20 }: Props) {
+  const { t } = useI18n();
   const id = useId();
   const [draft, setDraft] = useState("");
 
@@ -34,7 +37,7 @@ export function TagInput({ label, hint, values, onChange, placeholder, max = 20 
               {value}
               <button
                 type="button"
-                aria-label={`Remove ${value}`}
+                aria-label={t("tags.remove", { value })}
                 onClick={() => onChange(values.filter((v) => v !== value))}
               >
                 ×
@@ -46,7 +49,7 @@ export function TagInput({ label, hint, values, onChange, placeholder, max = 20 
       <input
         id={id}
         value={draft}
-        placeholder={values.length >= max ? `Up to ${max}` : placeholder}
+        placeholder={values.length >= max ? t("tags.max", { max }) : placeholder}
         disabled={values.length >= max}
         maxLength={500}
         onChange={(e) => {

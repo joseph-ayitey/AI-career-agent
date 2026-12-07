@@ -380,3 +380,28 @@ def test_stuck_upload_does_not_block_forever(client, consented, db):
         assert _upload(client, make_docx(SAMPLE_LINES)).status_code == 202
     finally:
         app.dependency_overrides.pop(get_extraction_queue, None)
+
+
+def test_withdrawing_cv_consent_deletes_cv_files_but_keeps_facts(
+    client, consented, inline_extraction, storage, db
+):
+    inline_extraction.reply = json.dumps(EXTRACTION)
+    _upload(client, make_docx(SAMPLE_LINES))
+    assert storage.list("users/") != []
+
+    resp = client.post(
+        "/account/consents", json={"consent_type": "cv_processing", "granted": False}
+    )
+    assert resp.status_code == 201
+    assert storage.list("users/") == []
+    assert db.scalars(select(CvUpload)).all() == []
+    assert _facts(client) != []  # the candidate's profile is theirs to keep or delete
+    # And no new upload without consent.
+    assert _upload(client, make_docx(SAMPLE_LINES)).status_code == 403
+
+
+def test_language_can_be_changed(client, signed_up):
+    resp = client.put("/account/language", json={"language": "es"})
+    assert resp.status_code == 200
+    assert client.get("/auth/me").json()["language"] == "es"
+    assert client.put("/account/language", json={"language": "fr"}).status_code == 422

@@ -1,19 +1,21 @@
+"use client";
+
 import Link from "next/link";
 
+import { useI18n } from "@/lib/i18n";
+
 export default function Home() {
+  const { t } = useI18n();
   return (
     <>
-      <h1>Apply to fewer, better-matched jobs</h1>
-      <p className="muted">
-        The agent finds and ranks jobs for you and helps you prepare tailored applications. You stay in
-        control: nothing is sent on your behalf.
-      </p>
+      <h1>{t("home.title")}</h1>
+      <p className="muted">{t("home.intro")}</p>
       <div className="actions">
         <Link className="button" href="/signup">
-          Create an account
+          {t("home.signup")}
         </Link>
         <Link className="button secondary" href="/login">
-          Sign in
+          {t("home.login")}
         </Link>
       </div>
     </>

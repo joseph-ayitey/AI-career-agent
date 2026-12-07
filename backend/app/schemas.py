@@ -40,6 +40,10 @@ class ConsentOut(BaseModel):
     created_at: datetime
 
 
+class LanguageIn(BaseModel):
+    language: Language
+
+
 class DeleteAccountIn(BaseModel):
     password: str = Field(max_length=256)
 

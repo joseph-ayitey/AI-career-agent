@@ -109,6 +109,8 @@ export const api = {
       body: JSON.stringify({ consent_type, granted }),
     }),
   exportData: () => request<unknown>("/account/export"),
+  setLanguage: (language: string) =>
+    request<User>("/account/language", { method: "PUT", body: JSON.stringify({ language }) }),
   deleteAccount: (password: string) =>
     request<void>("/account/delete", { method: "POST", body: JSON.stringify({ password }) }),
 
@@ -130,17 +132,21 @@ export const api = {
     request<Preferences>("/profile/preferences", { method: "PUT", body: JSON.stringify(body) }),
 };
 
-/** Plain-language explanation for each extraction failure code from the API. */
-export const CV_ERRORS: Record<string, string> = {
-  unreadable_file: "We couldn't open this file. Try saving it again as PDF or Word, then upload it.",
-  no_text_found:
-    "We couldn't find any text. This usually means the CV is a scan or a photo. Please upload a version made in Word or exported as PDF.",
-  encrypted_file: "This PDF is password-protected. Please upload a copy without a password.",
-  cv_too_long: "This CV is too long for us to read. Please upload a shorter version (a few pages).",
-  llm_invalid_output: "Something went wrong while reading your CV. Please try uploading it again.",
-  llm_refused: "We couldn't process this CV. Please check it is a CV and try again.",
-  llm_not_configured:
-    "CV reading isn't set up on this server yet (missing API key). Please tell the person running the app.",
-  llm_unavailable: "The CV reading service is busy right now. Please try again in a few minutes.",
-  error: "Something went wrong while reading your CV. Please try again.",
-};
+/** Failure codes the worker can record on a CV upload (translated as cvError.<code>). */
+export const CV_ERROR_CODES = [
+  "unreadable_file",
+  "no_text_found",
+  "encrypted_file",
+  "cv_too_long",
+  "llm_invalid_output",
+  "llm_refused",
+  "llm_not_configured",
+  "llm_unavailable",
+  "error",
+] as const;
+
+export type CvErrorCode = (typeof CV_ERROR_CODES)[number];
+
+export function cvErrorCode(code: string | null): CvErrorCode {
+  return (CV_ERROR_CODES as readonly string[]).includes(code ?? "") ? (code as CvErrorCode) : "error";
+}

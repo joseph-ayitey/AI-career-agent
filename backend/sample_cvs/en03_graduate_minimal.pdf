@@ -1,0 +1,54 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 543 >>
+stream
+BT
+/F1 10 Tf
+56 790 Td
+(Sam Okafor) Tj
+0 -15 Td
+(Leeds | sam.okafor@example.org) Tj
+0 -15 Td
+(Education) Tj
+0 -15 Td
+(BSc Computer Science, University of Leeds, 2021-2024 \(First class\)) Tj
+0 -15 Td
+(Final project: route planning app for community food deliveries.) Tj
+0 -15 Td
+(Experience) Tj
+0 -15 Td
+(Volunteer IT helper, Chapeltown Library, 2022-2024) Tj
+0 -15 Td
+(Helped older visitors set up email and video calls, two afternoons a week.) Tj
+0 -15 Td
+(Skills: JavaScript, React, Git, Java) Tj
+0 -15 Td
+(Languages: English, Yoruba) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000806 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+932
+%%EOF

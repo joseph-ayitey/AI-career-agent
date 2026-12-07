@@ -3,29 +3,49 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [
-  { href: "/profile", label: "Profile" },
-  { href: "/profile/cv", label: "Upload CV" },
-  { href: "/profile/preferences", label: "Preferences" },
-  { href: "/account", label: "Account" },
+import { useI18n } from "@/lib/i18n";
+import { LANGUAGES, type Lang, type MessageKey } from "@/lib/messages";
+
+const LINKS: { href: string; label: MessageKey }[] = [
+  { href: "/profile", label: "nav.profile" },
+  { href: "/profile/cv", label: "nav.upload" },
+  { href: "/profile/preferences", label: "nav.preferences" },
+  { href: "/account", label: "nav.account" },
 ];
+
+const SIGNED_OUT = ["/", "/login", "/signup"];
 
 export function NavLinks() {
   const pathname = usePathname();
-  // Signed-out pages keep the bar clean.
-  if (pathname === "/" || pathname === "/login" || pathname === "/signup") return null;
+  const { t, lang, setLang } = useI18n();
   return (
-    <nav className="nav" aria-label="Main">
-      {LINKS.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className={pathname === link.href ? "active" : undefined}
-          aria-current={pathname === link.href ? "page" : undefined}
-        >
-          {link.label}
-        </Link>
-      ))}
-    </nav>
+    <>
+      {!SIGNED_OUT.includes(pathname) && (
+        <nav className="nav" aria-label="Main">
+          {LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={pathname === link.href ? "active" : undefined}
+              aria-current={pathname === link.href ? "page" : undefined}
+            >
+              {t(link.label)}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <select
+        className="lang-select"
+        aria-label={t("nav.language")}
+        value={lang}
+        onChange={(e) => setLang(e.target.value as Lang)}
+      >
+        {LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code}>
+            {l.label}
+          </option>
+        ))}
+      </select>
+    </>
   );
 }

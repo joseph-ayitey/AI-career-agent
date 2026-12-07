@@ -178,10 +178,13 @@ fieldset {
   gap: 8px;
 }
 
-legend,
-.field-label {
+legend {
   font-weight: 500;
   padding: 0 4px;
+}
+
+.field-label {
+  font-weight: 500;
 }
 
 .field {
@@ -318,10 +321,16 @@ button.ghost:hover:not(:disabled) {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 12px;
 }
 
 .section-head h2 {
-  margin: 0 0 12px;
+  margin: 0;
+}
+
+.section-head button {
+  padding: 6px 12px;
+  font-size: 14px;
 }
 
 .facts {
@@ -456,4 +465,23 @@ button.ghost:hover:not(:disabled) {
   padding: 0 6px;
   font-size: 16px;
   line-height: 1;
+}
+
+.lang-select {
+  margin-left: auto;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #555555;
+  padding: 6px 8px;
+}
+
+.lang-select option {
+  color: var(--text);
+}
+
+.button.ghost-link {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 500;
 }
