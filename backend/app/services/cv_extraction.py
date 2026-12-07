@@ -17,7 +17,7 @@ from app import audit
 from app.config import get_settings
 from app.cv_text import CvTextError, extract_text
 from app.llm import LLMClient, LLMOutputError
-from app.llm.providers import LLMRefusalError
+from app.llm.providers import LLMNotConfiguredError, LLMRefusalError, LLMUnavailableError
 from app.models import CvStatus, CvUpload, FactSource, FactType, ProfileFact
 from app.sensitive import mentions_protected_status
 from app.storage import Storage
@@ -250,20 +250,25 @@ def run_extraction(db: Session, storage: Storage, llm: LLMClient, upload_id: uui
     except Exception as exc:
         db.rollback()
         label = _failure_label(exc)
-        if label == "error":
+        if label in ("error", "llm_not_configured"):
             log.exception("CV extraction failed for upload %s", upload_id)
-        upload = db.get(CvUpload, upload_id)
-        if upload is not None:
-            upload.status = CvStatus.FAILED.value
-            upload.error = label
-            upload.processed_at = datetime.now(UTC)
-            audit.record(
-                db,
-                "cv.extraction_failed",
-                user_id=upload.user_id,
-                details={"cv_upload_id": str(upload.id), "error": label},
-            )
-            db.commit()
+        mark_failed(db, upload_id, label)
+
+
+def mark_failed(db: Session, upload_id: uuid.UUID, label: str) -> None:
+    upload = db.get(CvUpload, upload_id)
+    if upload is None:
+        return
+    upload.status = CvStatus.FAILED.value
+    upload.error = label
+    upload.processed_at = datetime.now(UTC)
+    audit.record(
+        db,
+        "cv.extraction_failed",
+        user_id=upload.user_id,
+        details={"cv_upload_id": str(upload.id), "error": label},
+    )
+    db.commit()
 
 
 def _failure_label(exc: Exception) -> str:
@@ -273,4 +278,8 @@ def _failure_label(exc: Exception) -> str:
         return "llm_invalid_output"
     if isinstance(exc, LLMRefusalError):
         return "llm_refused"
+    if isinstance(exc, LLMNotConfiguredError):
+        return "llm_not_configured"
+    if isinstance(exc, LLMUnavailableError):
+        return "llm_unavailable"
     return "error"

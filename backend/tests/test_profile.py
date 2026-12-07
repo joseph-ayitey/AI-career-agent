@@ -6,6 +6,7 @@ import uuid
 import pytest
 from sqlalchemy import select
 
+from app.db import SessionLocal
 from app.models import AuditLog, CvUpload, ProfileFact, User
 from app.sensitive import mentions_protected_status
 from app.services.account import verified_facts
@@ -331,3 +332,51 @@ def test_achievement_dropped_with_its_protected_role():
     facts, dropped = facts_from_extraction(data, user_id=uuid.uuid4(), cv_upload_id=uuid.uuid4())
     assert facts == []
     assert dropped == 2
+
+
+# --- Failure handling -----------------------------------------------------------------
+
+
+def test_missing_api_key_fails_clearly(client, consented, storage, monkeypatch):
+    from app.llm.client import LLMClient
+    from app.llm.pricing import Pricing
+    from app.llm.providers import AnthropicProvider
+    from app.main import app
+    from app.routers.profile import get_extraction_queue
+    from app.services.cv_extraction import run_extraction
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    llm = LLMClient(AnthropicProvider(), Pricing())
+
+    def run(upload_id):
+        with SessionLocal() as session:
+            run_extraction(session, storage, llm, upload_id)
+
+    app.dependency_overrides[get_extraction_queue] = lambda: run
+    try:
+        _upload(client, make_docx(SAMPLE_LINES))
+    finally:
+        app.dependency_overrides.pop(get_extraction_queue, None)
+    upload = client.get("/profile").json()["latest_upload"]
+    assert upload["status"] == "failed"
+    assert upload["error"] == "llm_not_configured"
+
+
+def test_stuck_upload_does_not_block_forever(client, consented, db):
+    from datetime import UTC, datetime, timedelta
+
+    from app.main import app
+    from app.routers.profile import get_extraction_queue
+
+    app.dependency_overrides[get_extraction_queue] = lambda: lambda upload_id: None  # lost task
+    try:
+        assert _upload(client, make_docx(SAMPLE_LINES)).status_code == 202
+        assert _upload(client, make_docx(SAMPLE_LINES)).status_code == 409  # still "reading"
+
+        stuck = db.scalars(select(CvUpload)).one()
+        stuck.created_at = datetime.now(UTC) - timedelta(minutes=20)
+        db.commit()
+        assert _upload(client, make_docx(SAMPLE_LINES)).status_code == 202
+    finally:
+        app.dependency_overrides.pop(get_extraction_queue, None)

@@ -28,7 +28,17 @@ class Settings(BaseSettings):
     llm_provider: str = "fake"  # "fake" or "anthropic"
     llm_pricing_file: str | None = None
     llm_effort: str = "medium"  # low | medium | high | xhigh | max
-    llm_model_cv_extraction: str = "claude-opus-5-5"
+
+    # One model per task, so each can be tuned or swapped on its own (env: LLM_MODEL_<TASK>).
+    # All start on Claude Opus 5.5; change one only after measuring quality on that task.
+    llm_model_cv_extraction: str = "claude-opus-5-5"  # F1: CV -> profile facts
+    llm_model_job_parsing: str = "claude-opus-5-5"  # F2: pasted job text -> listing
+    llm_model_match_scoring: str = "claude-opus-5-5"  # F3: score, reasons, gaps
+    llm_model_document_writing: str = "claude-opus-5-5"  # F4: tailored CV and cover letter
+    llm_model_claim_check: str = "claude-opus-5-5"  # F4: link each claim to a fact
+    llm_model_screening_answers: str = "claude-opus-5-5"  # F5: draft answers
+    llm_model_email_classification: str = "claude-opus-5-5"  # F7: sort recruitment emails
+    llm_model_email_reply: str = "claude-opus-5-5"  # F7: reply drafts
 
     # CV upload limits
     cv_max_bytes: int = 5 * 1024 * 1024

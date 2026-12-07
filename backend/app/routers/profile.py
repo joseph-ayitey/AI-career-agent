@@ -2,7 +2,7 @@
 
 import uuid
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
 from sqlalchemy import select
@@ -41,6 +41,8 @@ PROTECTED_MESSAGE = (
     "We don't store work authorisation, immigration status or nationality. "
     "Please leave that out; you can answer those questions yourself when applying."
 )
+
+STALE_AFTER = timedelta(minutes=15)
 
 CONTENT_TYPES = {
     "pdf": "application/pdf",
@@ -110,6 +112,8 @@ async def upload_cv(
         select(CvUpload).where(
             CvUpload.user_id == user.id,
             CvUpload.status.in_([CvStatus.UPLOADED.value, CvStatus.PROCESSING.value]),
+            # After this long the worker has died or the task was lost: allow a new upload.
+            CvUpload.created_at > datetime.now(UTC) - STALE_AFTER,
         )
     )
     if busy:

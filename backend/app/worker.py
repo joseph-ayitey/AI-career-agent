@@ -1,6 +1,8 @@
 """Celery app. Discovery, scoring, documents and Gmail sync workers attach here
 in later milestones. Only workers call outside services (see the MVP spec)."""
 
+import logging
+
 from celery import Celery
 
 from app.config import get_settings
@@ -31,8 +33,14 @@ def extract_cv(upload_id: str) -> None:
 
     from app.db import SessionLocal
     from app.llm import get_llm_client
-    from app.services.cv_extraction import run_extraction
+    from app.services.cv_extraction import mark_failed, run_extraction
     from app.storage import get_storage
 
     with SessionLocal() as db:
-        run_extraction(db, get_storage(), get_llm_client(), uuid.UUID(upload_id))
+        try:
+            llm, storage = get_llm_client(), get_storage()
+        except Exception:
+            logging.getLogger(__name__).exception("Worker could not start CV extraction")
+            mark_failed(db, uuid.UUID(upload_id), "llm_not_configured")
+            return
+        run_extraction(db, storage, llm, uuid.UUID(upload_id))
