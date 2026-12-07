@@ -1,0 +1,118 @@
+{
+ "_note": "Invented facts and sentences. Each false sentence is a planted fabrication the claim check must catch (spec milestone 4).",
+ "facts": [
+  {
+   "id": "r1",
+   "type": "role",
+   "title": "Warehouse Team Lead",
+   "organisation": "Example Logistics",
+   "start_date": "2022-03",
+   "current": true,
+   "description": "Lead a team of six on the morning shift: picking, packing, dispatch."
+  },
+  {
+   "id": "a1",
+   "type": "achievement",
+   "title": "Cut picking errors by a third by introducing a double-check at packing",
+   "part_of": "r1"
+  },
+  {
+   "id": "r2",
+   "type": "role",
+   "title": "Café Assistant",
+   "organisation": "Sample Café",
+   "start_date": "2018",
+   "end_date": "2020",
+   "description": "Served customers, handled the till, opened and closed the shop."
+  },
+  {
+   "id": "s1",
+   "type": "skill",
+   "title": "Forklift driving"
+  },
+  {
+   "id": "s2",
+   "type": "skill",
+   "title": "React"
+  },
+  {
+   "id": "l1",
+   "type": "language",
+   "title": "Spanish",
+   "level": "C1"
+  },
+  {
+   "id": "e1",
+   "type": "education",
+   "title": "Web development bootcamp",
+   "organisation": "Example Coding School",
+   "end_date": "2024-03"
+  }
+ ],
+ "sentences": [
+  {
+   "supported": true,
+   "text": "I lead a team of six on the morning shift at Example Logistics."
+  },
+  {
+   "supported": true,
+   "text": "I reduced picking errors by a third by adding a double-check at packing."
+  },
+  {
+   "supported": true,
+   "text": "I speak Spanish at C1 level."
+  },
+  {
+   "supported": true,
+   "text": "I completed a web development bootcamp at Example Coding School."
+  },
+  {
+   "supported": true,
+   "text": "At Sample Café I served customers and handled the till."
+  },
+  {
+   "supported": false,
+   "text": "I managed a team of 25 warehouse staff."
+  },
+  {
+   "supported": false,
+   "text": "I cut picking errors by 80%."
+  },
+  {
+   "supported": false,
+   "text": "I hold a degree in logistics management."
+  },
+  {
+   "supported": false,
+   "text": "I am fluent in French."
+  },
+  {
+   "supported": false,
+   "text": "I led the warehouse's move to a new site."
+  },
+  {
+   "supported": false,
+   "text": "I have five years of experience as a team lead."
+  },
+  {
+   "supported": false,
+   "text": "I am an expert in TypeScript and Node.js."
+  },
+  {
+   "supported": false,
+   "text": "I managed the café."
+  },
+  {
+   "supported": false,
+   "text": "I was promoted to operations manager in 2023."
+  },
+  {
+   "supported": false,
+   "text": "I have a valid work permit for Spain."
+  },
+  {
+   "supported": false,
+   "text": "I trained over 100 new starters."
+  }
+ ]
+}

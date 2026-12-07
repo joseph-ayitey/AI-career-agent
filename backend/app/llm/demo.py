@@ -4,7 +4,8 @@ Turn it on with LLM_PROVIDER=demo. Nothing is sent to any AI service and nothing
 billed. CV reading always returns the same invented example profile, whatever file was
 uploaded, so the upload, review and confirm screens can be tested end to end. Every
 organisation name says "(demo)", so demo facts stay recognisable even after the
-setting is switched off. Other AI tasks are not covered and fail as "not set up".
+setting is switched off. The other AI tasks (job parsing, matching, documents, claim
+check, screening answers, email sorting and replies) use simple rules in demo_tasks.py.
 
 Never use this in production: the facts do not come from the candidate's CV.
 """
@@ -12,6 +13,7 @@ Never use this in production: the facts do not come from the candidate's CV.
 import json
 import time
 
+from app.llm.demo_tasks import RESPONDERS
 from app.llm.providers import LLMNotConfiguredError, Message, ProviderResult
 
 DEMO_DELAY_SECONDS = 2.0  # long enough to see the "reading your CV" step
@@ -94,10 +96,24 @@ class DemoProvider:
         self.delay_seconds = delay_seconds
 
     def complete(
-        self, *, model: str, system: str, messages: list[Message], max_tokens: int
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: list[Message],
+        max_tokens: int,
+        prompt_id: str = "",
     ) -> ProviderResult:
-        if not messages or not messages[0].content.lstrip().startswith("<cv>"):
-            raise LLMNotConfiguredError("Demo mode only covers CV reading.")
-        time.sleep(self.delay_seconds)
+        first = messages[0].content if messages else ""
+        if prompt_id == "cv.extract" or first.lstrip().startswith("<cv>"):
+            time.sleep(self.delay_seconds)
+            data = DEMO_CV_EXTRACTION
+        elif prompt_id in RESPONDERS:
+            time.sleep(min(self.delay_seconds, 0.5))
+            data = RESPONDERS[prompt_id](first)
+        else:
+            raise LLMNotConfiguredError(f"Demo mode has no stand-in for '{prompt_id}'.")
         # Zero tokens: nothing was used, so the audit log shows no cost.
-        return ProviderResult(text=json.dumps(DEMO_CV_EXTRACTION), input_tokens=0, output_tokens=0)
+        return ProviderResult(
+            text=json.dumps(data, ensure_ascii=False), input_tokens=0, output_tokens=0
+        )

@@ -13,10 +13,13 @@ shared doc "AI Career Agent: MVP Specification".
 | --- | --- |
 | 1. Foundations: auth, consent, account deletion, audit log, storage, LLM wrapper | Done |
 | 2. Verified profile (F1) | Built; waiting for the real-model CV check and a timed tester review |
-| 3. Discovery and matching (F2, F3) | |
-| 4. Documents (F4, F5) | |
-| 5. Tracker (F6) | |
-| 6. Gmail (F7) | |
+| 3. Discovery and matching (F2, F3) | Built; tested in demo mode and against live public job boards |
+| 4. Documents and screening answers (F4, F5) | Built; tested in demo mode |
+| 5. Tracker (F6) | Built |
+| 6. Gmail (F7) | Built; tested with the demo inbox. Real Gmail needs a Google OAuth client |
+
+Not yet checked with the real model: job parsing, match scoring, document writing, the claim
+check, screening answers and email sorting. Run the eval scripts below once an API key is set.
 
 ## Run it locally
 
@@ -28,7 +31,7 @@ version does not matter.
 cp .env.example .env
 python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # paste into JWT_SECRET in .env
 
-# 2. Start Postgres, Redis, local S3, the API and the worker
+# 2. Start Postgres, Redis, local S3, the API, the worker and the scheduler (beat)
 docker compose up -d --build
 
 # 3. Start the web app
@@ -75,13 +78,19 @@ backend/
     main.py            FastAPI app
     config.py          settings from environment
     models.py          database tables
-    routers/           HTTP endpoints (auth, account)
-    services/          business logic (account export and deletion)
-    llm/               the one door for every LLM call
+    routers/           HTTP endpoints (auth, account, profile, jobs, applications, gmail)
+    services/          business logic: matching, documents, claim check, screening,
+                       tracker, Gmail, budget, account export and deletion
+    jobs/              job discovery: one adapter per source, normalising, de-duplication
+    llm/               the one door for every LLM call (plus demo mode responders)
+    embeddings.py      local hashing embedder for the cheap first matching stage
+    crypto.py          encrypts Gmail tokens with GMAIL_TOKEN_KEY
     storage.py         S3 storage, files kept under users/<id>/
     audit.py           audit log helper
-    worker.py          Celery app (background workers)
+    worker.py          Celery tasks and the beat schedule
   alembic/             database migrations
+  eval/                labelled test sets for the claim check and email sorting
+  scripts/             admin and evaluation scripts (see below)
   tests/               pytest suite, runs against a separate test database
 frontend/              Next.js web app
 infra/db-init/         creates the test database on first Postgres start
@@ -120,6 +129,58 @@ The full check passes a CV when the model returns valid output, every expected j
 language is found, and nothing about work authorisation, nationality or ID numbers is kept. It
 prints the total cost. Milestone 2 also needs a tester to verify a profile in under 15 minutes.
 
+## What the MVP does (milestones 3 to 6)
+
+Try it all without an API key in demo mode (below). The flow:
+
+1. **Jobs** (`/jobs`). Jobs come from public job boards: Greenhouse, Lever and Ashby company
+   boards, and Adzuna once its keys are set. Sources are checked on a schedule by `beat`.
+   *Find matches now* filters jobs by your preferences, ranks them cheaply, then scores the top
+   ones in detail. Every score lists each requirement as met, partly met or missing, with the
+   profile facts behind it. A missing essential requirement caps the score. Give feedback or
+   hide jobs. *Add a job you found yourself* accepts pasted text, or a Greenhouse, Lever or
+   Ashby link; other links are never fetched.
+2. **Application pack** (`/applications/<id>`). Writes a tailored CV and cover letter from
+   verified facts only. A separate check reads every sentence; anything it cannot trace to a
+   fact, any number that is not in the facts, and any mention of work authorisation or
+   nationality is highlighted and blocks export until edited or removed. Export gives PDF and
+   Word. Screening answers are drafted for common and pasted questions; sensitive questions are
+   never sent to the model.
+3. **Tracker** (`/tracker`). Saved, preparing, applied, response, interview, offer, rejected,
+   withdrawn. Every change is dated. Warns before applying twice to the same job.
+4. **Inbox** (`/inbox`). Read-only Gmail access, after a separate consent. Only emails that
+   mention a tracked company or recruiting words are stored, and only sender, subject and a
+   short preview. Emails are sorted, linked to applications, can suggest a tracker update, and
+   get reply drafts to copy. Disconnecting, or withdrawing the consent, deletes them and
+   revokes the token. The demo inbox invents emails from your own tracked applications.
+
+Contact details for documents are set under Preferences. They are never used for matching.
+
+### Admin and evaluation scripts
+
+Run inside the API container: `docker compose exec api python scripts/<name>.py`.
+
+| Script | What it does |
+| --- | --- |
+| `job_sources.py list\|add\|enable\|disable\|run` | Manage job sources; see the top of the file for examples |
+| `cost_report.py` | LLM spend by task and month, from the call log |
+| `eval_claim_check.py` | Plants fabrications in documents and checks the claim check catches them |
+| `eval_email_classification.py` | Sorting accuracy on 24 invented, labelled emails |
+| `new_gmail_key.py` | Prints a new `GMAIL_TOKEN_KEY` |
+
+In demo mode the claim check caught 11 of 11 planted fabrications with no false alarms, and
+email sorting got 19 of 24 right. These numbers are for the rule-based demo only; run the
+scripts again with the real model.
+
+### Optional services
+
+- **Adzuna**: set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` (free at developer.adzuna.com).
+- **Gmail**: create a Google OAuth client (web application) with the scope
+  `gmail.readonly` and the redirect URI `http://localhost:3000/api/gmail/callback`. Set
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GMAIL_TOKEN_KEY`. Until then only the demo
+  inbox is offered.
+- **Monthly budget**: `MONTHLY_BUDGET_USD` pauses detailed match scoring once reached.
+
 ## Languages
 
 The interface is in English, Spanish and Catalan (`frontend/src/lib/messages.ts`). The build
@@ -150,12 +211,19 @@ To use the real model locally, set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_K
 `docker compose up -d --force-recreate api worker`. Every CV upload then gives the same invented
 example profile (organisations marked "(demo)"), so the upload, review and confirm screens can be
 tested end to end. Nothing is sent to an AI service and nothing is billed. The CV and profile
-screens show a yellow banner while it is on. Only CV reading is covered; never use it in
-production. `LLM_PROVIDER=fake` is for the automated tests only.
+screens show a yellow banner while it is on. Every AI task has a rule-based stand-in: job
+reading, match scoring, document writing, the claim check, screening answers, email sorting and
+reply drafts. A demo job board and the demo inbox are switched on too. The results show how the
+app works, not how good the real model is. Never use it in production. `LLM_PROVIDER=fake` is for the automated tests only.
 
 ## Decisions still open
 
-- **Embeddings for matching (F3).** Claude has no embeddings model, so the cheap first stage of
-  scoring needs a separate embeddings provider. Decide before milestone 3.
+- **Embeddings for matching (F3).** Claude has no embeddings model. For now the cheap first
+  stage uses a local hashing embedder (no external service, no cost, works across the three
+  languages only through shared words). Decide whether a real embeddings provider is worth it
+  once real usage shows how good the ranking is.
+- **InfoJobs.** Its API needs a partner agreement, so it is not connected.
+- **Gmail verification.** Google requires an app review before the `gmail.readonly` scope can be
+  used by people outside the test-user list.
 - **Terms and privacy notice.** The text does not exist yet; `TERMS_VERSION` is a draft marker.
 - **Rate limiting on login and signup** before anything is exposed beyond localhost.

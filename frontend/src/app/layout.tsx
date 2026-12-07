@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
 import { NavLinks } from "@/components/nav-links";
@@ -25,7 +26,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="brand">
               AI Career Agent
             </Link>
-            <NavLinks />
+            <Suspense fallback={null}>
+              <NavLinks />
+            </Suspense>
           </header>
           <main className="container">{children}</main>
         </I18nProvider>

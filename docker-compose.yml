@@ -71,6 +71,19 @@ services:
     depends_on:
       - api
 
+  # Runs scheduled work: job discovery every 6 hours, matches daily, Gmail every 30 min.
+  beat:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://career:career@db:5432/career_agent
+      REDIS_URL: redis://redis:6379/0
+    command: celery -A app.worker beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - worker
+
 volumes:
   pgdata:
   s3data:

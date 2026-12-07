@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ContactForm } from "@/components/contact-form";
 import { TagInput } from "@/components/tag-input";
 import { api, ApiError, type ContractType, type Preferences, type WorkMode } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -168,6 +169,8 @@ export default function PreferencesPage() {
           )}
         </div>
       </form>
+
+      <ContactForm />
     </>
   );
 }

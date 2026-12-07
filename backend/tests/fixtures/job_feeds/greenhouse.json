@@ -1,0 +1,198 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/typeform/jobs/8184931",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": true,
+     "requires_processing_consent": false,
+     "requires_retention_consent": true,
+     "retention_period": 365,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 3541924,
+   "location": {
+    "name": "Germany (Remote) ; Ireland (Remote); Netherlands (Remote) ; Portugal (Remote) ; Spain (Remote) ; United Kingdom (Remote) "
+   },
+   "metadata": [
+    {
+     "id": 64103,
+     "name": "Order",
+     "value": "0.0",
+     "value_type": "number"
+    },
+    {
+     "id": 686321,
+     "name": "Hiring Manager First Name",
+     "value": "Jaimee",
+     "value_type": "short_text"
+    },
+    {
+     "id": 1026531,
+     "name": "Pillar_Org Level 3",
+     "value": "Prod Ops",
+     "value_type": "single_select"
+    },
+    {
+     "id": 64105,
+     "name": "Integration is ready (DO NOT USE)",
+     "value": null,
+     "value_type": "yes_no"
+    },
+    {
+     "id": 64104,
+     "name": "Typeform UID (DO NOT USE)",
+     "value": null,
+     "value_type": "short_text"
+    }
+   ],
+   "id": 8184931,
+   "updated_at": "2026-11-26T08:29:42-05:00",
+   "requisition_id": "600",
+   "title": "AI Product Operations Lead",
+   "company_name": "Typeform",
+   "first_published": "2026-09-07T10:14:35-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;Who we are&lt;/h3&gt;\n&lt;p&gt;Typeform is a refreshingly different form builder. We help over 150,000 businesses collect the data they need with forms, surveys, and quizzes that people enjoy. Designed to look striking and feel effortless to fill out, Typeform drives 500 million responses every year—and integrates with essential tools like Slack, Zapier, and Hubspot.&lt;/p&gt;&lt;/div&gt;&lt;p data-section-id=&quot;1wdkf9o&quot; data-start=&quot;1250&quot; data-end=&quot;1267&quot;&gt;Typeform is fully remote by design. For this role, we can hire candidates based in the UK, Ireland, Germany, Portugal or The Netherlands&lt;/p&gt;\n&lt;h2 data-section-id=&quot;1wdkf9o&quot; data-start=&quot;1250&quot; data-end=&quot;1267&quot;&gt;About the team&lt;/h2&gt;\n&lt;p data-start=&quot;1269&quot; data-end=&quot;1487&quot;&gt;Product Operations sits at the center of how our Product and wider R&amp;amp;D teams work. We help create the systems, practices, and connections that allow teams to focus on solving the right problems and delivering great products.&lt;/p&gt;\n&lt;p data-start=&quot;1489&quot; data-end=&quot;1741&quot;&gt;AI is becoming an increasingly important part of that work. Across R&amp;amp;D, teams are already experimenting with tools like Glean and Claude, building automations, testing agents, and finding new ways to use AI throughout the product development lifecycle.&lt;/p&gt;\n&lt;p data-start=&quot;1743&quot; data-end=&",
+   "departments": [
+    {
+     "id": 19392,
+     "name": "Product ",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 87938,
+     "name": "Germany (Remote) ",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 84513
+    },
+    {
+     "id": 84517,
+     "name": "Ireland (Remote)",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 84513
+    },
+    {
+     "id": 84519,
+     "name": "Netherlands (Remote) ",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 84513
+    },
+    {
+     "id": 89978,
+     "name": "Portugal (Remote) ",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 84513
+    },
+    {
+     "id": 75316,
+     "name": "Spain (Remote) ",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 84513
+    },
+    {
+     "id": 78531,
+     "name": "United Kingdom (Remote) ",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 84513
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/typeform/jobs/8207823",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": true,
+     "requires_processing_consent": false,
+     "requires_retention_consent": true,
+     "retention_period": 365,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 3552420,
+   "location": {
+    "name": "United States (Remote) "
+   },
+   "metadata": [
+    {
+     "id": 64103,
+     "name": "Order",
+     "value": "0.0",
+     "value_type": "number"
+    },
+    {
+     "id": 686321,
+     "name": "Hiring Manager First Name",
+     "value": "Emily",
+     "value_type": "short_text"
+    },
+    {
+     "id": 1026531,
+     "name": "Pillar_Org Level 3",
+     "value": "NA Sales",
+     "value_type": "single_select"
+    },
+    {
+     "id": 64105,
+     "name": "Integration is ready (DO NOT USE)",
+     "value": null,
+     "value_type": "yes_no"
+    },
+    {
+     "id": 64104,
+     "name": "Typeform UID (DO NOT USE)",
+     "value": null,
+     "value_type": "short_text"
+    }
+   ],
+   "id": 8207823,
+   "updated_at": "2026-11-26T04:48:33-05:00",
+   "requisition_id": "603",
+   "title": "Senior Account Executive ",
+   "company_name": "Typeform",
+   "first_published": "2026-09-16T12:21:37-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;Who we are&lt;/h3&gt;\n&lt;p&gt;Typeform is a refreshingly different form builder. We help over 150,000 businesses collect the data they need with forms, surveys, and quizzes that people enjoy. Designed to look striking and feel effortless to fill out, Typeform drives 500 million responses every year—and integrates with essential tools like Slack, Zapier, and Hubspot.&lt;/p&gt;&lt;/div&gt;&lt;p data-start=&quot;1580&quot; data-end=&quot;1687&quot;&gt;We’re excited to hire someone &lt;strong data-start=&quot;1621&quot; data-end=&quot;1638&quot;&gt;based in San Francisco&lt;/strong&gt;, where we’re looking to grow our sales presence.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;About The Role&lt;br&gt;&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Our team is still early in its evolution, operating with a start-up mindset within a scaling company. We&#39;re building stronger processes, a clearer operating model, and the foundation for our next stage of growth. We’re looking for someone who wants to help&amp;nbsp;&lt;em&gt;create&lt;/em&gt; that future—not just operate within it.&lt;br&gt;&lt;br&gt;As a Senior Account Executive reporting directly to the Head of Sales, you’ll be a key driver of our outbound engine. You’re a strategic seller who owns the full cycle, thrives on proactive outreach, and isn’t phased by cold calls or pipeline creation. You combine discipline with initiative, independence with collaboration, and urgency with long-term rela",
+   "departments": [
+    {
+     "id": 80858,
+     "name": "Field",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 75152,
+     "name": "United States (Remote) ",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 84514
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  }
+ ],
+ "meta": {
+  "total": 6
+ }
+}

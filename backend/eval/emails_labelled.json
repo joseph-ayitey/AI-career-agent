@@ -1,0 +1,149 @@
+{
+ "_note": "Invented, hand-labelled emails (EN/ES/CA) for checking sorting before launch (spec F7). No real people or messages.",
+ "emails": [
+  {
+   "label": "acknowledgement",
+   "from": "Careers <jobs@northport.example>",
+   "subject": "Thanks for applying",
+   "body": "Hi, thank you for applying to the Warehouse Supervisor role at Northport. We have received your application and will review it soon."
+  },
+  {
+   "label": "acknowledgement",
+   "from": "Talento <talento@logmed.example>",
+   "subject": "Hemos recibido tu candidatura",
+   "body": "Hola, gracias por tu candidatura al puesto de Responsable de turno. Hemos recibido tu CV y lo revisaremos en los próximos días."
+  },
+  {
+   "label": "acknowledgement",
+   "from": "Feina <feina@barriobert.example>",
+   "subject": "Hem rebut la teva candidatura",
+   "body": "Hola, hem rebut la teva candidatura per al lloc de coordinador de voluntariat. La revisarem aviat."
+  },
+  {
+   "label": "acknowledgement",
+   "from": "no-reply@ats.example",
+   "subject": "Application received: Junior Developer",
+   "body": "This is an automated message confirming that your application for Junior Developer was submitted successfully."
+  },
+  {
+   "label": "rejection",
+   "from": "Brightloop Hiring <hiring@brightloop.example>",
+   "subject": "Your application",
+   "body": "Thank you for your interest. After careful consideration we have decided not to move forward with your application at this time."
+  },
+  {
+   "label": "rejection",
+   "from": "RRHH <rrhh@codisur.example>",
+   "subject": "Actualización de tu candidatura",
+   "body": "Gracias por participar en el proceso. Lamentablemente, hemos decidido continuar con otros candidatos."
+  },
+  {
+   "label": "rejection",
+   "from": "Selecció <seleccio@cafesborn.example>",
+   "subject": "La teva candidatura",
+   "body": "Gràcies pel teu interès. Malauradament, no continuarem amb la teva candidatura en aquesta ocasió."
+  },
+  {
+   "label": "rejection",
+   "from": "Atlas Travel <careers@atlas.example>",
+   "subject": "Update on Customer Service Agent",
+   "body": "Unfortunately the position has now been filled. We will keep your details on file."
+  },
+  {
+   "label": "interview_invite",
+   "from": "Greenbox <people@greenbox.example>",
+   "subject": "Interview invitation",
+   "body": "We would like to invite you to a 30-minute video interview for the Operations Coordinator role. Please share some times that suit you next week."
+  },
+  {
+   "label": "interview_invite",
+   "from": "Selección <seleccion@logmed.example>",
+   "subject": "Entrevista",
+   "body": "Nos gustaría conocerte. ¿Te va bien una entrevista presencial el jueves o el viernes por la mañana?"
+  },
+  {
+   "label": "interview_invite",
+   "from": "Finlytics <talent@finlytics.example>",
+   "subject": "Next step: technical assessment call",
+   "body": "Thanks for applying. The next step is a 45-minute call with our team lead. Book a slot using the link below."
+  },
+  {
+   "label": "interview_invite",
+   "from": "Barri Obert <hola@barriobert.example>",
+   "subject": "Ens agradaria conèixer-te",
+   "body": "Ens agradaria fer-te una entrevista la setmana vinent. Quins dies et van bé?"
+  },
+  {
+   "label": "information_request",
+   "from": "Brightloop <hiring@brightloop.example>",
+   "subject": "Portfolio link",
+   "body": "Before we continue, could you send us a link to your portfolio or a project you built?"
+  },
+  {
+   "label": "information_request",
+   "from": "Urban Market <jobs@urbanmarket.example>",
+   "subject": "Documentos",
+   "body": "Para continuar con el proceso, ¿podrías enviarnos dos referencias de trabajos anteriores?"
+  },
+  {
+   "label": "information_request",
+   "from": "Atlas Travel <careers@atlas.example>",
+   "subject": "Quick question",
+   "body": "Could you tell us your availability to start and which shifts you can work?"
+  },
+  {
+   "label": "information_request",
+   "from": "Northport <jobs@northport.example>",
+   "subject": "Forklift licence",
+   "body": "Please send a copy of your forklift licence so we can move your application forward."
+  },
+  {
+   "label": "recruiter_outreach",
+   "from": "Talent Partner <talent@harbour.example>",
+   "subject": "A role that might suit you",
+   "body": "Hi! I'm a recruiter at Harbour Recruitment. Your profile caught my eye for an operations role in Barcelona. Open to a chat?"
+  },
+  {
+   "label": "recruiter_outreach",
+   "from": "Laura <laura@seleccionpro.example>",
+   "subject": "Oportunidad en logística",
+   "body": "Hola, soy consultora de selección. He visto tu perfil y tengo una vacante de jefe de almacén que podría interesarte."
+  },
+  {
+   "label": "recruiter_outreach",
+   "from": "Headhunter <hh@techtalent.example>",
+   "subject": "Frontend roles in Barcelona",
+   "body": "I'm hiring for two junior frontend roles with React. Would you like to hear more?"
+  },
+  {
+   "label": "other",
+   "from": "Job Alerts <alerts@jobsboard.example>",
+   "subject": "10 new jobs for you",
+   "body": "New jobs matching your search: Warehouse Operative, Stock Controller, Picker..."
+  },
+  {
+   "label": "other",
+   "from": "Bootcamp <news@bootcamp.example>",
+   "subject": "Alumni newsletter",
+   "body": "This month: alumni meetup, new courses and a CV workshop."
+  },
+  {
+   "label": "other",
+   "from": "Cabify <no-reply@cabify.example>",
+   "subject": "Your trip receipt",
+   "body": "Thanks for riding with us. Here is your receipt."
+  },
+  {
+   "label": "other",
+   "from": "LinkedIn-style <notify@network.example>",
+   "subject": "You appeared in 5 searches",
+   "body": "See who's been looking at your profile this week."
+  },
+  {
+   "label": "other",
+   "from": "Ana <ana@friends.example>",
+   "subject": "Interview tips",
+   "body": "Hey, here are the interview tips I mentioned. Good luck with your search!"
+  }
+ ]
+}

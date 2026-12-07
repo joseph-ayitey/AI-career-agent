@@ -10,6 +10,9 @@ const LINKS: { href: string; label: MessageKey }[] = [
   { href: "/profile", label: "nav.profile" },
   { href: "/profile/cv", label: "nav.upload" },
   { href: "/profile/preferences", label: "nav.preferences" },
+  { href: "/jobs", label: "nav.jobs" },
+  { href: "/tracker", label: "nav.tracker" },
+  { href: "/inbox", label: "nav.inbox" },
   { href: "/account", label: "nav.account" },
 ];
 
@@ -26,7 +29,7 @@ export function NavLinks() {
             <Link
               key={link.href}
               href={link.href}
-              className={pathname === link.href ? "active" : undefined}
+              className={pathname === link.href || (link.href !== "/profile" && pathname.startsWith(link.href + "/")) ? "active" : undefined}
               aria-current={pathname === link.href ? "page" : undefined}
             >
               {t(link.label)}

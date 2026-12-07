@@ -231,9 +231,14 @@ export default function ProfilePage() {
       {pendingCount === 0 && (
         <div className="panel">
           <p>{t("profile.readyText")}</p>
-          <Link className="button" href="/profile/preferences">
-            {t("profile.readyCta")}
-          </Link>
+          <div className="actions">
+            <Link className="button" href="/profile/preferences">
+              {t("profile.readyCta")}
+            </Link>
+            <Link className="button secondary" href="/jobs">
+              {t("profile.toJobs")}
+            </Link>
+          </div>
         </div>
       )}
     </div>

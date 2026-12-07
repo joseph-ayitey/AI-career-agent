@@ -5,6 +5,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,6 +16,7 @@ from app.db import get_db
 from app.deps import get_current_user
 from app.models import (
     ConsentType,
+    ContactDetails,
     CvStatus,
     CvUpload,
     FactSource,
@@ -303,3 +305,44 @@ def set_preferences(
     audit.record(db, "profile.preferences_updated", user_id=user.id)
     db.commit()
     return _preferences_out(prefs)
+
+
+# --- Contact details (header of generated CVs and letters) -------------------------
+
+
+class ContactIO(BaseModel):
+    full_name: str | None = Field(None, max_length=200)
+    email: str | None = Field(None, max_length=320)
+    phone: str | None = Field(None, max_length=50)
+    city: str | None = Field(None, max_length=100)
+    links: list[str] = Field(default_factory=list, max_length=5)
+
+
+def _contact_out(c: ContactDetails | None) -> ContactIO:
+    if c is None:
+        return ContactIO()
+    return ContactIO(
+        full_name=c.full_name, email=c.email, phone=c.phone, city=c.city, links=c.links
+    )
+
+
+@router.get("/contact", response_model=ContactIO)
+def get_contact(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return _contact_out(db.get(ContactDetails, user.id))
+
+
+@router.put("/contact", response_model=ContactIO)
+def set_contact(
+    body: ContactIO, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    row = db.get(ContactDetails, user.id) or ContactDetails(user_id=user.id)
+    for key, value in body.model_dump().items():
+        if isinstance(value, str):
+            value = value.strip() or None
+        if key == "links":
+            value = [v.strip()[:300] for v in value if v and v.strip()]
+        setattr(row, key, value)
+    db.add(row)
+    audit.record(db, "profile.contact_updated", user_id=user.id)
+    db.commit()
+    return _contact_out(row)

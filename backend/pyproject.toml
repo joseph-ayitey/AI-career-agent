@@ -10,3 +10,8 @@ exclude = ["alembic/versions"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008"]  # FastAPI's Depends() in defaults is intended
+
+[tool.ruff.lint.per-file-ignores]
+# Demo data: whole sentences in EN/ES/CA read better unbroken.
+"app/llm/demo_tasks.py" = ["E501"]
+"app/jobs/adapters/demo.py" = ["E501"]

@@ -80,7 +80,11 @@ class LLMClient:
 
         for attempt in range(1, max_retries + 2):
             result = self.provider.complete(
-                model=model, system=system, messages=messages, max_tokens=max_tokens
+                model=model,
+                system=system,
+                messages=messages,
+                max_tokens=max_tokens,
+                prompt_id=prompt_id,
             )
             cost = self.pricing.cost(model, result.input_tokens, result.output_tokens)
             total_in += result.input_tokens
