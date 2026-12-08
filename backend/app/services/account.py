@@ -152,7 +152,23 @@ def export_job_search_data(db: Session, user: User) -> dict:
     )
     gmail = db.get(GmailAccount, user.id)
     emails = db.scalars(select(Email).where(Email.user_id == user.id)).all()
+    from app.models import OutgoingEmail
+
+    outgoing = db.scalars(select(OutgoingEmail).where(OutgoingEmail.user_id == user.id)).all()
     return {
+        "outgoing_emails": [
+            {
+                "kind": o.kind,
+                "application_id": str(o.application_id) if o.application_id else None,
+                "to": o.to_address,
+                "subject": o.subject,
+                "body": o.body,
+                "status": o.status,
+                "approved_at": _iso(o.approved_at),
+                "sent_at": _iso(o.sent_at),
+            }
+            for o in outgoing
+        ],
         "contact_details": None
         if contact is None
         else {

@@ -54,6 +54,27 @@ class Settings(BaseSettings):
     gmail_token_key: str | None = None
     gmail_lookback_days: int = 60
     app_base_url: str = "http://localhost:3000"
+    # Local time zone for dates printed in documents (e.g. the date on a cover letter).
+    app_timezone: str = "Europe/Madrid"
+    # Approve-and-send: also ask Google for gmail.send. Each email still needs the
+    # candidate's explicit approval of its final text. Off until Google approves the scope.
+    gmail_allow_send: bool = False
+    outbox_daily_limit: int = 20  # emails one user can send per day through the app
+
+    # Outgoing system email (verification, password reset). Without SMTP_HOST, emails are
+    # written to the worker log in development and refused in production.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_starttls: bool = True
+    mail_from: str = "AI Career Agent <no-reply@localhost>"
+    email_verify_ttl_hours: int = 48
+    password_reset_ttl_minutes: int = 60
+
+    # Sign-in protection. Behind the web app's proxy the client address comes from
+    # X-Forwarded-For; turn this off if the API is ever reachable directly.
+    trust_proxy_headers: bool = True
 
     # One model per task, so each can be tuned or swapped on its own (env: LLM_MODEL_<TASK>).
     # All start on Claude Opus 5.5; change one only after measuring quality on that task.

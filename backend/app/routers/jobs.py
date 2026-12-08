@@ -43,6 +43,7 @@ class JobOut(BaseModel):
 
 class JobDetailOut(JobOut):
     description: str
+    apply_emails: list[str] = []
 
 
 class MatchOut(BaseModel):
@@ -122,7 +123,11 @@ def job_out(job: Job, user_id: uuid.UUID, detail: bool = False) -> JobOut:
         ],
     )
     if detail:
-        return JobDetailOut(**data, description=job.description)
+        from app.jobs.normalise import apply_emails
+
+        return JobDetailOut(
+            **data, description=job.description, apply_emails=apply_emails(job.description)
+        )
     return JobOut(**data)
 
 

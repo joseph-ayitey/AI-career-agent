@@ -9,7 +9,8 @@ Then the claim check runs (services/claim_check.py).
 
 import logging
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -274,7 +275,12 @@ def build_letter_blocks(
     labels = LABELS[lang]
     blocks = header_blocks(contact)
     blocks.append(
-        block("line", datetime.now(UTC).strftime("%d/%m/%Y"), checked=False, source="label")
+        block(
+            "line",
+            datetime.now(ZoneInfo(get_settings().app_timezone)).strftime("%d/%m/%Y"),
+            checked=False,
+            source="label",
+        )
     )
     blocks.append(
         block("line", labels["dear"].format(company=job.company), checked=False, source="label")

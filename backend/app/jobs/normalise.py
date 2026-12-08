@@ -175,3 +175,18 @@ def parse_datetime(value) -> datetime | None:
     except ValueError:
         return None
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+_NOT_FOR_APPLYING = re.compile(r"(?i)^(no-?reply|donotreply|privacy|privacidad|dpo|gdpr|rgpd)")
+
+
+def apply_emails(text: str) -> list[str]:
+    """Addresses in a job advert that applications can be sent to ("send your CV to ...").
+    Privacy and no-reply addresses are left out."""
+    found = []
+    for m in _EMAIL.finditer(text or ""):
+        address = m.group(0).strip(".").lower()
+        if not _NOT_FOR_APPLYING.match(address) and address not in found:
+            found.append(address)
+    return found[:3]

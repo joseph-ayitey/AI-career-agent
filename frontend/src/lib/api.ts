@@ -3,6 +3,7 @@ export type User = {
   email: string;
   language: string;
   created_at: string;
+  email_verified: boolean;
 };
 
 export type Consent = {
@@ -114,6 +115,18 @@ export const api = {
     request<User>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
   me: () => request<User>("/auth/me"),
+  verifyEmail: (token: string) =>
+    request<User>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) }),
+  resendVerification: () => request<{ queued: boolean }>("/auth/resend-verification", { method: "POST" }),
+  forgotPassword: (email: string) =>
+    request<{ queued: boolean }>("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
+  resetPassword: (token: string, password: string) =>
+    request<User>("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) }),
+  changePassword: (current_password: string, new_password: string) =>
+    request<User>("/account/password", {
+      method: "PUT",
+      body: JSON.stringify({ current_password, new_password }),
+    }),
   consents: () => request<Consent[]>("/account/consents"),
   setConsent: (consent_type: Consent["consent_type"], granted: boolean) =>
     request<Consent>("/account/consents", {
@@ -206,6 +219,21 @@ export const api = {
   gmailSync: () => request<{ queued: boolean }>("/gmail/sync", { method: "POST" }),
   gmailDisconnect: () => request<void>("/gmail", { method: "DELETE" }),
   emails: () => request<EmailItem[]>("/emails"),
+
+  // Approve-and-send
+  outbox: (applicationId?: string) =>
+    request<Outgoing[]>(`/outbox${applicationId ? `?application_id=${applicationId}` : ""}`),
+  startReply: (emailId: string) => request<Outgoing>(`/emails/${emailId}/reply`, { method: "POST" }),
+  startApplicationEmail: (appId: string) =>
+    request<Outgoing>(`/applications/${appId}/email`, { method: "POST" }),
+  editOutgoing: (id: string, body: Partial<Pick<Outgoing, "to_address" | "subject" | "body">>) =>
+    request<Outgoing>(`/outbox/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  sendOutgoing: (id: string, force = false) =>
+    request<{ queued: boolean }>(`/outbox/${id}/send`, {
+      method: "POST",
+      body: JSON.stringify({ confirm: true, force }),
+    }),
+  deleteOutgoing: (id: string) => request<void>(`/outbox/${id}`, { method: "DELETE" }),
   emailStats: () => request<{ sorted: number; corrected: number; correction_rate: number | null }>("/emails/stats"),
   correctEmail: (id: string, category: EmailCategory) =>
     request<EmailItem>(`/emails/${id}`, { method: "PATCH", body: JSON.stringify({ category }) }),
@@ -237,7 +265,7 @@ export type Job = {
   links: JobLink[];
 };
 
-export type JobDetail = Job & { description: string };
+export type JobDetail = Job & { description: string; apply_emails: string[] };
 
 export type Requirement = {
   requirement: string;
@@ -398,7 +426,7 @@ export type EmailItem = {
   application_label: string | null;
   application_status: AppStatus | null;
   suggested_status: AppStatus | null;
-  suggestion_state: "pending" | "accepted" | "dismissed" | null;
+  suggestion_state: "pending" | "accepted" | "dismissed" | "outdated" | null;
   draft_reply: string | null;
 };
 
@@ -411,7 +439,41 @@ export type GmailStatus = {
   google_available: boolean;
   demo_available: boolean;
   consent: boolean;
+  can_send: boolean;
+  send_available: boolean;
 };
+
+export type OutgoingStatus = "draft" | "queued" | "sent" | "failed";
+
+export type Outgoing = {
+  id: string;
+  kind: "reply" | "application";
+  application_id: string | null;
+  reply_to_email_id: string | null;
+  to_address: string;
+  subject: string;
+  body: string;
+  attachments: { id: string; kind: "cv" | "cover_letter"; version: number }[];
+  status: OutgoingStatus;
+  error: string | null;
+  approved_at: string | null;
+  sent_at: string | null;
+};
+
+/** Codes the outbox can refuse with (translated as outbox.error.<code>). */
+export const OUTBOX_ERRORS = [
+  "export_first",
+  "no_address",
+  "already_sent",
+  "cannot_send",
+  "bad_address",
+  "placeholders",
+  "daily_limit",
+  "attachment_missing",
+  "send_failed",
+  "send_not_allowed",
+] as const;
+export type OutboxError = (typeof OUTBOX_ERRORS)[number];
 
 /** Failure codes the worker can record on a CV upload (translated as cvError.<code>). */
 export const CV_ERROR_CODES = [

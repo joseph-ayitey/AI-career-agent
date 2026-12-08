@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ChangePassword } from "@/components/change-password";
 import { api, ApiError, type Consent, type User } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages";
@@ -105,6 +106,8 @@ export default function AccountPage() {
           </label>
         ))}
       </section>
+
+      <ChangePassword />
 
       <section>
         <h2>{t("account.data")}</h2>

@@ -6,6 +6,7 @@
  * Translations were written by the developer and should be reviewed by native speakers.
  */
 
+import { caM7, enM7, esM7 } from "./messages-m7";
 import { caMvp, enMvp, esMvp } from "./messages-mvp";
 
 const enBase = {
@@ -208,13 +209,14 @@ const enBase = {
   "tags.max": "Up to {max}",
 };
 
-const en = { ...enBase, ...enMvp };
+const en = { ...enBase, ...enMvp, ...enM7 };
 
 export type MessageKey = keyof typeof en;
 type Dictionary = Record<MessageKey, string>;
 
 const es: Dictionary = {
   ...esMvp,
+  ...esM7,
   "nav.profile": "Perfil",
   "nav.upload": "Subir CV",
   "nav.preferences": "Preferencias",
@@ -417,6 +419,7 @@ const es: Dictionary = {
 
 const ca: Dictionary = {
   ...caMvp,
+  ...caM7,
   "nav.profile": "Perfil",
   "nav.upload": "Puja el CV",
   "nav.preferences": "Preferències",

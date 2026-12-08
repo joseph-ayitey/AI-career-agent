@@ -49,9 +49,36 @@ def storage():
     return MemoryStorage()
 
 
+class RecordingQueue:
+    """Default queue in tests: records tasks and runs nothing (no Redis, no worker)."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, tuple]] = []
+
+    def enqueue(self, task: str, *args: str) -> None:
+        self.calls.append((task, args))
+
+
 @pytest.fixture
-def client(storage):
+def recorded():
+    return RecordingQueue()
+
+
+@pytest.fixture
+def limiter():
+    from app.ratelimit import MemoryLimiter
+
+    return MemoryLimiter()
+
+
+@pytest.fixture
+def client(storage, recorded, limiter):
+    from app.ratelimit import get_limiter
+    from app.tasks import get_queue
+
     app.dependency_overrides[get_storage] = lambda: storage
+    app.dependency_overrides[get_queue] = lambda: recorded
+    app.dependency_overrides[get_limiter] = lambda: limiter
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
@@ -121,8 +148,13 @@ class InlineQueue:
     """Runs queued worker tasks straight away, against the test database."""
 
     def __init__(self, llm, storage, http=None) -> None:
+        from app.mailer import MemoryMailer
+        from app.services.outbox import DemoSender
+
         self.llm, self.storage, self.http = llm, storage, http
         self.calls: list[tuple[str, tuple]] = []
+        self.mailer = MemoryMailer()
+        self.sender = DemoSender()
 
     def enqueue(self, task: str, *args: str) -> None:
         import uuid
@@ -155,6 +187,18 @@ class InlineQueue:
                 run_drafting(s, self.llm, uuid.UUID(args[0]), args[1])
             elif task == "gmail.sync":
                 sync_account(s, self.llm, uuid.UUID(args[0]))
+            elif task == "mail.verify":
+                from app.services.auth_email import send_verification
+
+                send_verification(s, self.mailer, uuid.UUID(args[0]))
+            elif task == "mail.reset":
+                from app.services.auth_email import send_reset
+
+                send_reset(s, self.mailer, uuid.UUID(args[0]))
+            elif task == "outbox.send":
+                from app.services.outbox import run_send
+
+                run_send(s, self.storage, uuid.UUID(args[0]), sender=self.sender)
             # gmail.connect and gmail.revoke call Google: recorded only.
 
 

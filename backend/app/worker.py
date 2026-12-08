@@ -200,3 +200,42 @@ def gmail_revoke(token_b64: str) -> None:
     from app.services.gmail import revoke_encrypted
 
     revoke_encrypted(token_b64)
+
+
+# --- Milestone 7: system email and approve-and-send ------------------------------------
+
+
+@celery_app.task(name="mail.verify", max_retries=0)
+def mail_verify(user_id: str) -> bool:
+    import uuid
+
+    from app.db import SessionLocal
+    from app.mailer import get_mailer
+    from app.services.auth_email import send_verification
+
+    with SessionLocal() as db:
+        return send_verification(db, get_mailer(), uuid.UUID(user_id))
+
+
+@celery_app.task(name="mail.reset", max_retries=0)
+def mail_reset(user_id: str) -> bool:
+    import uuid
+
+    from app.db import SessionLocal
+    from app.mailer import get_mailer
+    from app.services.auth_email import send_reset
+
+    with SessionLocal() as db:
+        return send_reset(db, get_mailer(), uuid.UUID(user_id))
+
+
+@celery_app.task(name="outbox.send", max_retries=0)
+def outbox_send(outgoing_id: str) -> str:
+    import uuid
+
+    from app.db import SessionLocal
+    from app.services.outbox import run_send
+    from app.storage import get_storage
+
+    with SessionLocal() as db:
+        return run_send(db, get_storage(), uuid.UUID(outgoing_id))
